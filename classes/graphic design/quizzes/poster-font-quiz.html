@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poster Font Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Butcherman&family=Fredoka:wght@500;600;700&family=Monoton&family=Montserrat:wght@400;500;600;700;800&family=Orbitron:wght@800&family=Pacifico&family=Pirata+One&family=Press+Start+2P&family=Shrikhand&family=Special+Elite&family=Ultra&display=swap">
+<style>
+  :root {
+    --ink: #221C35; --muted: #4A4360; --cream: #FFF6E6; --dot: #F3DDB8;
+    --yellow: #FFD23F; --red: #E23E57; --purple: #7B4BE0; --green: #10A37F;
+    --ok: #10A37F; --ok-bg: #C9F2DF; --bad: #E23E57; --bad-bg: #FDE3E7;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; background: var(--cream);
+    background-image: radial-gradient(var(--dot) 1.2px, transparent 1.2px); background-size: 18px 18px;
+    font-family: 'Montserrat', system-ui, sans-serif; color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; color: inherit; }
+  .wrap { width: min(760px, 100% - 28px); margin: 0 auto; padding: 22px 0 40px; }
+  [hidden] { display: none !important; }
+
+  h1 { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: clamp(34px, 7vw, 54px); line-height: 1.05; margin: 0; }
+  h1 .hl { background: var(--yellow); padding: 0 10px 3px; border-radius: 12px; box-shadow: 3px 3px 0 var(--ink); display: inline-block; }
+  .card { background: #fff; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 5px 5px 0 var(--ink); }
+
+  .btn {
+    cursor: pointer; border: 3px solid var(--ink); border-radius: 14px; background: var(--yellow);
+    font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 20px; padding: 11px 24px;
+    box-shadow: 4px 4px 0 var(--ink); transition: transform .08s, box-shadow .08s;
+  }
+  .btn:hover { transform: translate(-1px,-1px); box-shadow: 5px 5px 0 var(--ink); }
+  .btn:active { transform: translate(3px,3px); box-shadow: 1px 1px 0 var(--ink); }
+  .btn:focus-visible, .opt:focus-visible, input:focus-visible { outline: 3px solid #2A8FD6; outline-offset: 3px; }
+  .btn.dark { background: var(--ink); color: #fff; box-shadow: 4px 4px 0 var(--yellow); }
+
+  /* start */
+  .start { text-align: center; padding-top: 4vh; }
+  .start .sub { font-size: 17px; font-weight: 500; color: var(--muted); margin: 14px auto 22px; max-width: 460px; line-height: 1.45; }
+  .start .sub b { color: var(--ink); }
+  .strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 auto 26px; max-width: 620px; }
+  .chip { background: #fff; border: 2.5px solid var(--ink); border-radius: 12px; padding: 0 14px; height: 52px; display: flex; align-items: center; font-size: 22px; line-height: 1; box-shadow: 3px 3px 0 var(--ink); }
+  .chip:nth-child(odd) { transform: rotate(-2deg); } .chip:nth-child(even) { transform: rotate(2deg); }
+  .namebox { padding: 20px; max-width: 420px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; align-items: stretch; }
+  .namebox label { font-weight: 700; font-size: 15px; text-align: left; }
+  .namebox input { font: inherit; font-size: 18px; font-weight: 600; padding: 10px 14px; border: 2.5px solid var(--ink); border-radius: 10px; background: var(--cream); width: 100%; }
+
+  /* question */
+  .topbar { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .count { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 18px; white-space: nowrap; }
+  .bar { flex: 1; height: 16px; border: 2.5px solid var(--ink); border-radius: 99px; background: #fff; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--yellow); border-right: 2.5px solid var(--ink); transition: width .35s ease; }
+  .stars { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 18px; white-space: nowrap; display: flex; align-items: center; gap: 4px; }
+  .stars svg { width: 22px; height: 22px; }
+
+  .part { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 22px; }
+  .pill { color: #fff; border: 2.5px solid var(--ink); border-radius: 99px; padding: 2px 13px 3px; font-size: 16px; box-shadow: 2px 2px 0 var(--ink); }
+  .qcard { padding: 18px; }
+  .sample-box { border-radius: 12px; height: 108px; display: flex; align-items: center; justify-content: center; padding: 0 16px; overflow: hidden; margin-bottom: 14px; }
+  .sample { display: inline-block; white-space: nowrap; line-height: 1.25; }
+  .qtext { font-size: 19px; font-weight: 700; line-height: 1.35; margin: 2px 2px 14px; }
+  .qtext b { font-weight: 800; }
+
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .opt {
+    cursor: pointer; display: flex; align-items: center; gap: 12px; text-align: left; width: 100%;
+    background: #fff; border: 2.5px solid var(--ink); border-radius: 14px; padding: 12px 14px 12px 12px;
+    font-size: 17px; font-weight: 600; min-height: 62px; box-shadow: 3px 3px 0 var(--ink);
+    transition: transform .08s, box-shadow .08s, background .15s;
+  }
+  .opt:hover:not(:disabled) { background: #FFF3C4; transform: translate(-1px,-1px); box-shadow: 4px 4px 0 var(--ink); }
+  .opt:disabled { cursor: default; }
+  .bub { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 2.5px solid var(--ink); display: grid; place-items: center; font-weight: 800; font-size: 15px; background: #fff; }
+  .ofont { flex: 1; min-width: 0; height: 44px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .ofont .sample { color: #43209A; }
+  .opt.correct { background: var(--ok-bg); border-color: var(--ok); box-shadow: 3px 3px 0 var(--ok); }
+  .opt.correct .bub { background: var(--ok); border-color: #0A6B53; color: #fff; }
+  .opt.wrong { background: var(--bad-bg); border-color: var(--bad); box-shadow: 3px 3px 0 var(--bad); }
+  .opt.wrong .bub { background: var(--bad); border-color: #9B1A30; color: #fff; }
+  .opt.dim { opacity: .5; }
+
+  .feedback { margin-top: 16px; border-radius: 14px; border: 3px solid var(--ink); padding: 14px 16px; display: flex; gap: 14px; align-items: center; animation: pop .25s ease; }
+  .feedback.good { background: var(--ok-bg); }
+  .feedback.bad { background: #FFE9B8; }
+  .feedback .icon { flex: none; width: 46px; height: 46px; border-radius: 50%; border: 3px solid var(--ink); display: grid; place-items: center; background: #fff; }
+  .feedback .icon svg { width: 26px; height: 26px; }
+  .feedback .head { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 22px; line-height: 1.1; }
+  .feedback .why { font-size: 15.5px; font-weight: 500; line-height: 1.4; margin-top: 3px; }
+  .feedback .why b { font-weight: 800; }
+  .next-row { display: flex; justify-content: flex-end; margin-top: 16px; }
+  @keyframes pop { from { transform: scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  /* results */
+  .results { text-align: center; }
+  .scorecard { padding: 26px 20px 24px; margin-top: 18px; position: relative; overflow: hidden; }
+  .who { font-weight: 700; font-size: 16px; color: var(--muted); }
+  .big { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: clamp(56px, 14vw, 88px); line-height: 1; margin: 6px 0 4px; }
+  .big small { font-size: .45em; color: var(--muted); }
+  .msg { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 24px; }
+  .show { font-size: 14px; font-weight: 600; color: var(--muted); margin-top: 8px; }
+  .review { margin-top: 18px; padding: 8px 16px; text-align: left; }
+  .review h2 { font-family: 'Fredoka', sans-serif; font-size: 20px; margin: 10px 0 6px; }
+  .rrow { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 2px dashed rgba(34,28,53,.12); font-size: 15px; font-weight: 600; }
+  .rrow:first-of-type { border-top: 0; }
+  .rmark { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #fff; border: 2px solid var(--ink); }
+  .rmark svg { width: 15px; height: 15px; }
+  .rmark.y { background: var(--ok); } .rmark.n { background: var(--bad); }
+  .rq { flex: 1; min-width: 0; }
+  .rq .ans { font-weight: 500; color: var(--muted); font-size: 13.5px; margin-top: 1px; }
+  .bonus { margin-top: 18px; background: var(--ink); color: #fff; border-radius: 16px; padding: 16px 18px; text-align: left; font-size: 16px; font-weight: 600; line-height: 2.1; }
+  .bonus .t { font-family: 'Fredoka', sans-serif; color: var(--yellow); font-size: 20px; margin-right: 6px; }
+  .bonus input { font: inherit; font-size: 16px; color: #fff; background: transparent; border: 0; border-bottom: 2.5px solid #fff; width: 180px; padding: 0 4px; }
+  .bonus input::placeholder { color: rgba(255,255,255,.45); font-weight: 500; }
+  .again { margin-top: 22px; }
+
+  .confetti { position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 2px; animation: fall linear forwards; pointer-events: none; }
+  @keyframes fall { to { transform: translateY(420px) rotate(540deg); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .confetti { display: none; } .feedback { animation: none; } .bar i { transition: none; } }
+
+  @media (max-width: 560px) {
+    .opts { grid-template-columns: 1fr; }
+    .qtext { font-size: 17px; }
+    .sample-box { height: 86px; }
+    .stars span.lbl { display: none; }
+    .btn { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <!-- START -->
+  <section class="screen start" id="start">
+    <h1>Poster Font <span class="hl">Quiz!</span></h1>
+    <p class="sub">10 questions. Look closely at each font and pick the <b>best</b> answer for your <b>movie poster</b>, <b>concert poster</b>, or <b>video game cover</b>.</p>
+    <div class="strip" aria-hidden="true">
+      <span class="chip" style="font-family:'Bangers'; letter-spacing:1px; color:#C8183A">POW!</span>
+      <span class="chip" style="font-family:'Press Start 2P'; font-size:15px; color:#075E49">GAME ON</span>
+      <span class="chip" style="font-family:'Pacifico'; color:#1A6FB5">Hello!</span>
+      <span class="chip" style="font-family:'Monoton'; color:#7B4BE0">LIVE</span>
+      <span class="chip" style="font-family:'Butcherman'; color:#3E8E1E">BOO</span>
+    </div>
+    <form class="card namebox" id="startForm">
+      <label for="name">Your name</label>
+      <input id="name" autocomplete="off" placeholder="Type your name" maxlength="40">
+      <button class="btn" type="submit">Start the quiz &rarr;</button>
+    </form>
+  </section>
+
+  <!-- QUESTION -->
+  <section class="screen" id="quiz" hidden>
+    <div class="topbar">
+      <span class="count" id="count">1 / 10</span>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="10" id="bar"><i></i></div>
+      <span class="stars" aria-live="polite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17.1l-5.9 3.2 1.3-6.5L2.5 9.3l6.6-.8z" fill="#FFD23F" stroke="#221C35" stroke-width="2" stroke-linejoin="round"/></svg><span id="pts">0</span><span class="lbl">&nbsp;points</span></span>
+    </div>
+    <div class="part" id="part"></div>
+    <div class="card qcard">
+      <div id="sampleBox" class="sample-box" hidden><span class="sample" id="sample"></span></div>
+      <div class="qtext" id="qtext"></div>
+      <div class="opts" id="opts"></div>
+      <div id="feedback" aria-live="polite"></div>
+    </div>
+    <div class="next-row"><button class="btn dark" id="next" hidden></button></div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="screen results" id="results" hidden>
+    <h1>Poster Font <span class="hl">Quiz!</span></h1>
+    <div class="card scorecard" id="scorecard">
+      <div class="who" id="who"></div>
+      <div class="big" id="big"></div>
+      <div class="msg" id="msg"></div>
+      <div class="show">Show your teacher this screen!</div>
+    </div>
+    <div class="bonus">
+      <span class="t">BONUS!</span> My poster is a
+      <input aria-label="My poster type" placeholder="kind of poster"> and my title font will be
+      <input aria-label="My title font" placeholder="font name">.
+    </div>
+    <div class="card review" id="review"></div>
+    <button class="btn again" id="again">Try again &#8635;</button>
+  </section>
+
+</main>
+
+<script>
+const PARTS = {
+  1: { name: "What's the vibe?", color: '#E23E57', tint: '#FDE3E7', ink: '#8E1631', ask: 'Which poster does this font fit best?' },
+  2: { name: 'Pick the font!', color: '#7B4BE0' },
+  3: { name: 'Poster pro tips', color: '#10A37F' }
+};
+
+const QUESTIONS = [
+  { part: 1, sample: { text: 'MIDNIGHT ZOMBIES', css: "font-family:'Butcherman'", max: 48 },
+    options: ['Jazz concert', 'Horror movie', 'Cartoon game', 'Comedy movie'], answer: 1,
+    why: 'The drippy, creepy letters look like they are melting. Spooky! The font is <b>Butcherman</b>.' },
+  { part: 1, sample: { text: 'LEVEL UP!', css: "font-family:'Press Start 2P'", max: 36 },
+    options: ['Retro arcade game', 'Country concert', 'Fantasy movie', 'Pop concert'], answer: 0,
+    why: 'Blocky pixel letters look just like old arcade games. The font is <b>Press Start 2P</b>.' },
+  { part: 1, sample: { text: 'ROLLER NIGHT', css: "font-family:'Monoton'; word-spacing:14px", max: 48 },
+    options: ['Battle game', 'Mystery game', 'Disco concert', 'Horror movie'], answer: 2,
+    why: 'Stripy letters that look like glowing neon signs feel like a disco dance floor. The font is <b>Monoton</b>.' },
+  { part: 1, sample: { text: 'THUNDER GIRL!', css: "font-family:'Bangers'; letter-spacing:1.5px", max: 58 },
+    options: ['Jazz concert', 'Classical concert', 'Mystery game', 'Superhero movie'], answer: 3,
+    why: 'Bold, slanted comic-book letters are made for superheroes. The font is <b>Bangers</b>.' },
+  { part: 1, sample: { text: 'Sunny Side Up', css: "font-family:'Pacifico'; line-height:1.5", max: 46 },
+    options: ['Horror movie', 'Feel-good comedy', 'Battle game', 'Sci-fi movie'], answer: 1,
+    why: 'Loopy, beachy handwriting feels happy and fun. The font is <b>Pacifico</b>.' },
+  { part: 1, sample: { text: 'The Secret Safe', css: "font-family:'Special Elite'", max: 48 },
+    options: ['Pop concert', 'Superhero movie', 'Mystery game', 'Disco concert'], answer: 2,
+    why: 'It looks like an old typewriter, like a detective’s secret case files. The font is <b>Special Elite</b>.' },
+  { part: 2, prompt: 'A cover for a <b>pirate treasure-hunt</b> video game called <b>Skull Island</b>. Which font fits best?',
+    options: [
+      { text: 'Skull Island', css: "font-family:'Pacifico'; line-height:1.5", max: 26 },
+      { text: 'Skull Island', css: "font-family:'Pirata One'", max: 34 },
+      { text: 'SKULL ISLAND', css: "font-family:'Orbitron'; font-weight:800", max: 22 },
+      { text: 'Skull Island', css: "font-family:'Shrikhand'", max: 26 } ],
+    labels: ['Pacifico', 'Pirata One', 'Orbitron', 'Shrikhand'], answer: 1,
+    why: 'Sharp, old-timey letters look like writing on a treasure map. It’s even called <b>Pirata One</b>!' },
+  { part: 2, prompt: 'A poster for an <b>outer-space sci-fi</b> movie called <b>Galaxy Run</b>. Which font fits best?',
+    options: [
+      { text: 'GALAXY RUN', css: "font-family:'Orbitron'; font-weight:800", max: 24 },
+      { text: 'Galaxy Run', css: "font-family:'Pacifico'; line-height:1.5", max: 26 },
+      { text: 'Galaxy Run', css: "font-family:'Ultra'", max: 24 },
+      { text: 'GALAXY RUN', css: "font-family:'Butcherman'", max: 24 } ],
+    labels: ['Orbitron', 'Pacifico', 'Ultra', 'Butcherman'], answer: 0,
+    why: 'Wide, techy letters look like a spaceship control screen. The font is <b>Orbitron</b>.' },
+  { part: 3, prompt: 'How many fonts should you use on <b>one poster</b>?',
+    options: ['5 or more', 'As many as you want', 'One for every word', '2 at the most'], answer: 3,
+    why: 'Use one fancy font for the title and one simple font for the details. Too many fonts look messy.' },
+  { part: 3, prompt: 'Where should you use your <b>fancy, cool</b> font?',
+    options: ['For the title', 'For the date & time', 'For every word', 'For the tiny print'], answer: 0,
+    why: 'Save the fancy font for the title. Dates, times and places should be in a simple, easy-to-read font.' }
+];
+
+const GOOD = ['Nailed it!', 'You got it!', 'Yes! Correct!', 'Font pro!', 'Great eye!'];
+const BAD = ['Not quite!', 'Almost!', 'Good guess, but no.', 'Not this time!'];
+const LETTERS = ['A', 'B', 'C', 'D'];
+const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>';
+
+const $ = id => document.getElementById(id);
+let idx = 0, score = 0, picks = [], player = '';
+
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+function show(id) {
+  ['start', 'quiz', 'results'].forEach(s => $(s).hidden = s !== id);
+  window.scrollTo({ top: 0 });
+}
+
+function fit(el) {
+  const box = el.parentElement;
+  let s = parseFloat(el.dataset.max || 40);
+  el.style.fontSize = s + 'px';
+  const maxW = box.clientWidth - 8, maxH = box.clientHeight + 4;
+  while ((el.offsetWidth > maxW || el.offsetHeight > maxH) && s > 10) {
+    s -= 1; el.style.fontSize = s + 'px';
+  }
+}
+function fitAll() { document.querySelectorAll('#quiz .sample').forEach(fit); }
+
+function render() {
+  const q = QUESTIONS[idx], P = PARTS[q.part];
+  $('count').textContent = (idx + 1) + ' / ' + QUESTIONS.length;
+  $('bar').firstElementChild.style.width = (idx / QUESTIONS.length * 100) + '%';
+  $('bar').setAttribute('aria-valuenow', idx);
+  $('part').innerHTML = '<span class="pill" style="background:' + P.color + '">Part ' + q.part + '</span>' + P.name;
+
+  const sb = $('sampleBox');
+  if (q.sample) {
+    sb.hidden = false; sb.style.background = P.tint;
+    const s = $('sample');
+    s.textContent = q.sample.text; s.style.cssText = q.sample.css + '; color:' + P.ink;
+    s.dataset.max = q.sample.max;
+    $('qtext').innerHTML = P.ask;
+  } else {
+    sb.hidden = true;
+    $('qtext').innerHTML = q.prompt;
+  }
+
+  const opts = $('opts'); opts.innerHTML = '';
+  q.options.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.type = 'button'; b.dataset.i = i;
+    if (typeof o === 'string') {
+      b.innerHTML = '<span class="bub">' + LETTERS[i] + '</span><span>' + esc(o) + '</span>';
+      b.setAttribute('aria-label', LETTERS[i] + ': ' + o);
+    } else {
+      b.innerHTML = '<span class="bub">' + LETTERS[i] + '</span><span class="ofont"><span class="sample" style="' + o.css + '" data-max="' + o.max + '">' + esc(o.text) + '</span></span>';
+      b.setAttribute('aria-label', LETTERS[i] + ': ' + o.text + ' in the font ' + q.labels[i]);
+    }
+    b.addEventListener('click', () => choose(i));
+    opts.appendChild(b);
+  });
+
+  $('feedback').innerHTML = '';
+  $('next').hidden = true;
+  requestAnimationFrame(fitAll);
+}
+
+function choose(i) {
+  const q = QUESTIONS[idx];
+  if (picks[idx] !== undefined) return;
+  picks[idx] = i;
+  const right = i === q.answer;
+  if (right) score++;
+  $('pts').textContent = score;
+
+  document.querySelectorAll('#opts .opt').forEach((b, j) => {
+    b.disabled = true;
+    if (j === q.answer) { b.classList.add('correct'); b.querySelector('.bub').innerHTML = CHECK; }
+    else if (j === i) { b.classList.add('wrong'); b.querySelector('.bub').innerHTML = CROSS; }
+    else b.classList.add('dim');
+  });
+
+  const head = right ? GOOD[idx % GOOD.length] : BAD[idx % BAD.length];
+  const fixAns = right ? '' : 'The answer is <b>' + LETTERS[q.answer] + '</b>. ';
+  $('feedback').innerHTML =
+    '<div class="feedback ' + (right ? 'good' : 'bad') + '">' +
+      '<span class="icon" style="color:' + (right ? 'var(--ok)' : 'var(--bad)') + '">' + (right ? CHECK : CROSS) + '</span>' +
+      '<div><div class="head">' + head + '</div><div class="why">' + fixAns + q.why + '</div></div>' +
+    '</div>';
+
+  const last = idx === QUESTIONS.length - 1;
+  const nx = $('next');
+  nx.innerHTML = last ? 'See my score &rarr;' : 'Next question &rarr;';
+  nx.hidden = false;
+  $('bar').firstElementChild.style.width = ((idx + 1) / QUESTIONS.length * 100) + '%';
+  nx.focus({ preventScroll: true });
+  nx.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function results() {
+  const n = QUESTIONS.length;
+  $('who').textContent = player ? player + '’s score' : 'Your score';
+  $('big').innerHTML = score + '<small> / ' + n + '</small>';
+  $('msg').textContent =
+    score === n ? 'Perfect! You are a font master!' :
+    score >= 8 ? 'Awesome eye for fonts!' :
+    score >= 5 ? 'Nice work! Check the ones you missed.' :
+                 'Good try! Look over the answers and try again.';
+
+  let html = '<h2>How you did</h2>';
+  QUESTIONS.forEach((q, i) => {
+    const ok = picks[i] === q.answer;
+    const opt = q.options[q.answer];
+    const ansText = typeof opt === 'string' ? opt : q.labels[q.answer];
+    const label = q.sample ? '“' + q.sample.text + '”' : q.prompt.replace(/<[^>]+>/g, '').replace(/ Which font fits best\?$/, '');
+    html += '<div class="rrow"><span class="rmark ' + (ok ? 'y' : 'n') + '">' + (ok ? CHECK : CROSS) + '</span>' +
+      '<div class="rq">' + (i + 1) + '. ' + esc(label) + '<div class="ans">Answer: ' + LETTERS[q.answer] + ' – ' + esc(ansText) + '</div></div></div>';
+  });
+  $('review').innerHTML = html;
+  show('results');
+  if (score >= 8) confetti();
+}
+
+function confetti() {
+  const card = $('scorecard');
+  const colors = ['#FFD23F', '#E23E57', '#7B4BE0', '#10A37F', '#6FD3FF'];
+  for (let k = 0; k < 60; k++) {
+    const c = document.createElement('span');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + '%';
+    c.style.background = colors[k % colors.length];
+    c.style.animationDuration = (1.4 + Math.random() * 1.6) + 's';
+    c.style.animationDelay = (Math.random() * 0.5) + 's';
+    card.appendChild(c);
+    setTimeout(() => c.remove(), 3800);
+  }
+}
+
+$('startForm').addEventListener('submit', e => {
+  e.preventDefault();
+  player = $('name').value.trim();
+  idx = 0; score = 0; picks = []; $('pts').textContent = '0';
+  show('quiz'); render();
+});
+$('next').addEventListener('click', () => {
+  if (idx < QUESTIONS.length - 1) { idx++; render(); $('quiz').scrollIntoView({ block: 'start' }); }
+  else results();
+});
+$('again').addEventListener('click', () => {
+  idx = 0; score = 0; picks = []; $('pts').textContent = '0';
+  show('quiz'); render();
+});
+document.addEventListener('keydown', e => {
+  if ($('quiz').hidden || e.target.tagName === 'INPUT') return;
+  const k = e.key.toUpperCase();
+  const i = LETTERS.indexOf(k) > -1 ? LETTERS.indexOf(k) : ['1', '2', '3', '4'].indexOf(k);
+  if (i > -1 && picks[idx] === undefined) choose(i);
+});
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(fitAll, 120); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+document.fonts && document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', fitAll);
+</script>
+</body>
+</html>

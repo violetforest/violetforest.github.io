@@ -1,0 +1,725 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Genre Font Finder</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script&family=Quicksand:wght@500&family=Pirata+One&family=Oswald&family=Luckiest+Guy&family=Poppins&display=swap">
+<style>
+/* Layout: one narrow column of specimen rows, white page, one accent color per genre tab. Light only, by choice. */
+:root {
+  --bg: #ffffff;
+  --soft: #f5f5f7;
+  --ink: #1c1b22;
+  --muted: #6a6974;
+  --line: #ebeaef;
+  --field: #d6d5dc;
+  --games: #0f7a55;
+  --indie: #c2185b;
+  --hiphop: #b8501a;
+  --metal: #b01e38;
+  --music: #6a3fc8;
+  --movies: #c0304e;
+  --accent: var(--games);
+  --display: "Fredoka", "Nunito", system-ui, sans-serif;
+  --ui: "Montserrat", "Segoe UI", system-ui, sans-serif;
+  --fallback: "Montserrat", system-ui, sans-serif;
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--ui); font-size: 15px; line-height: 1.5;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 912px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+header { padding-block: 36px 18px; display: grid; gap: 12px; }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(32px, 6vw, 48px); line-height: 1.05; margin: 0; }
+.lede { margin: 0; color: var(--muted); font-size: 16px; }
+.guide { background: var(--soft); border-radius: 14px; padding: 20px 22px; display: grid; gap: 14px; margin-block: 4px 8px; }
+.guide h2 { font-family: var(--display); font-weight: 600; font-size: 22px; line-height: 1.2; margin: 0; }
+.steps { margin: 0; padding-left: 22px; display: grid; gap: 8px; font-size: 15.5px; }
+.steps li::marker { font-weight: 700; }
+.steps ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); display: grid; gap: 3px; }
+.examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px; }
+.ex { background: var(--bg); border-radius: 10px; padding: 14px 16px; display: grid; gap: 3px; min-width: 0; }
+.ex-t { font-size: 26px; line-height: 1.15; overflow-wrap: anywhere; }
+.ex-d { font-size: 13px; letter-spacing: .08em; color: var(--muted); }
+.ex-l { font: 500 12.5px var(--ui); color: var(--muted); margin-top: 6px; }
+.preview-bar { display: flex; gap: 8px; }
+#preview-text { flex: 1 1 auto; min-width: 0; font: 500 17px var(--ui); color: var(--ink); background: var(--bg); border: 1px solid var(--field); border-radius: 10px; padding: 11px 14px; }
+#preview-text:focus { border-color: var(--accent); outline: none; }
+#preview-reset { flex: 0 0 auto; border: 1px solid var(--field); background: var(--bg); border-radius: 10px; padding: 0 16px; font-weight: 600; cursor: pointer; }
+#preview-reset:hover { border-color: var(--accent); }
+.cats { display: flex; flex-wrap: wrap; gap: 8px 26px; padding-top: 4px; }
+.cats label { display: flex; align-items: center; gap: 8px; font: 600 16px var(--ui); cursor: pointer; }
+.cats input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+
+.controls { background: color-mix(in srgb, var(--accent) 8%, #ffffff); border-block: 1px solid color-mix(in srgb, var(--accent) 24%, #ffffff); transition: background-color .2s, border-color .2s; }
+.controls-inner { display: grid; gap: 14px; padding-top: 22px; }
+.controls .lede { color: var(--ink); font-size: 15px; font-weight: 500; }
+.controls #preview-text, .controls #preview-reset { background: #ffffff; }
+.tabs { display: flex; flex-wrap: wrap; gap: 0 4px; margin-left: -12px; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { flex: 0 0 auto; border: 0; border-bottom: 3px solid transparent; background: none; padding: 12px 12px 9px; cursor: pointer; font-family: var(--display); font-weight: 600; font-size: 18px; color: var(--muted); }
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { color: var(--c); border-bottom-color: var(--c); }
+
+.panel { padding-block: 0 48px; }
+.view { padding-top: 36px; }
+.view h3 { font-family: var(--display); font-weight: 600; font-size: 22px; line-height: 1.2; margin: 0 0 2px; }
+.view-vibe { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
+.stage { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 4; margin-top: 24px; background: #ffffff; border: 1px solid var(--line); border-radius: 16px; padding: 26px 22px 14px; text-align: center; display: grid; gap: 6px; box-shadow: 0 10px 24px -18px rgba(28, 27, 34, .45); }
+.stage-title { font-size: clamp(30px, 6vw, 58px); line-height: 1.1; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.stage-details { font-size: clamp(14px, 2vw, 18px); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.stage-meta { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 18px; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted); }
+.stage-meta .hint { font-size: 12px; }
+.cols { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 28px; padding-top: 28px; align-items: start; }
+.col h3 { font-family: var(--display); font-weight: 700; font-size: clamp(22px, 3.4vw, 30px); line-height: 1.15; margin: 0 0 2px; }
+.col h4 { font-family: var(--display); font-weight: 600; font-size: 18px; margin: 26px 0 0; }
+.col-section:first-of-type h4 { margin-top: 10px; }
+.cols .row { padding: 12px 10px; }
+.cols .row .sample { font-size: clamp(19px, 2.8vw, 28px); }
+.cols .row.pick[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 13%, #ffffff); }
+.cols .row.pick[aria-pressed="true"] .sample { color: var(--accent); }
+@media (min-width: 900px) {
+  .col-details { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--stage-h, 190px) + 16px); max-height: calc(100vh - var(--stage-h, 190px) - 32px); overflow-y: auto; }
+}
+@media (max-width: 560px) {
+  .cols { gap: 12px; }
+  .cols .row { padding: 10px 6px; }
+  .cols .row .sample { font-size: 18px; }
+  .stage { padding: 18px 14px 12px; }
+}
+
+.rows { border-top: 1px solid var(--line); }
+.row { display: grid; gap: 4px; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 18px 8px; min-width: 0; }
+button.row { cursor: pointer; }
+button.row:hover { background: var(--soft); }
+.row .sample { min-width: 0; font-size: clamp(28px, 4.2vw, 38px); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
+.row .label { font: 500 13px var(--ui); color: var(--muted); }
+.row.copied .label { color: var(--accent); font-weight: 600; }
+.row.detail .sample { font-size: 21px; }
+
+.pair-row .t { min-width: 0; font-size: clamp(28px, 4.2vw, 38px); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
+.pair-row .d { min-width: 0; font-size: 16px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pair-row .label { margin-top: 6px; font: 500 13.5px var(--ui); color: var(--muted); }
+.pname { font-weight: 600; color: var(--accent); }
+.name-btn { border: 0; background: none; padding: 0; font-weight: 600; color: var(--ink); cursor: pointer; text-decoration: underline; text-decoration-color: var(--field); text-underline-offset: 3px; }
+.name-btn:hover { text-decoration-color: var(--accent); }
+
+.more { margin-top: 10px; }
+.more summary { cursor: pointer; font: 600 13px var(--ui); color: var(--muted); list-style: none; width: fit-content; }
+.more summary::-webkit-details-marker { display: none; }
+.more summary::before { content: "+ "; color: var(--accent); font-weight: 700; }
+.more[open] summary::before { content: "– "; }
+.more summary:hover { color: var(--ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chip { border: 1px solid var(--line); background: var(--soft); border-radius: 999px; padding: 4px 11px; font: 500 13px var(--ui); cursor: pointer; }
+.chip:hover { border-color: var(--accent); }
+.chip .pro { font-size: 10px; font-weight: 700; color: var(--accent); margin-left: 4px; }
+
+footer { border-top: 1px solid var(--line); padding-block: 22px 44px; color: var(--muted); font-size: 13px; display: grid; gap: 8px; }
+footer p { margin: 0; }
+footer a { color: var(--muted); }
+.sources { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+
+@media (max-width: 560px) {
+  .row { padding: 16px 4px; }
+  .tab { font-size: 16px; padding-inline: 9px; }
+  .tabs { margin-left: -9px; }
+}
+
+#toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 16px); opacity: 0; pointer-events: none; background: var(--ink); color: var(--bg); font-weight: 600; font-size: 14px; padding: 10px 16px; border-radius: 10px; max-width: calc(100vw - 32px); text-align: center; transition: opacity .2s, transform .2s; z-index: 20; }
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Genre Font Finder</h1>
+    <section class="guide" aria-labelledby="guide-title">
+      <h2 id="guide-title">How to pick a font pairing</h2>
+      <ol class="steps">
+        <li><b>Pick a title font</b> on the left, in the tab that matches your band, game or movie. This is the big, fun font.</li>
+        <li><b>Pick a details font</b> on the right. Choose a plain one that's easy to read. The preview shows them together.</li>
+        <li><b>Check your pair:</b>
+          <ul>
+            <li>Fancy title + plain details. Don't use two wild fonts.</li>
+            <li>Same mood. Round goes with round, tall goes with tall.</li>
+            <li>Two fonts max. Make the title big and the details small.</li>
+          </ul>
+        </li>
+      </ol>
+      <div class="examples">
+        <div class="ex"><span class="ex-t" style="font-family:'Dancing Script', var(--fallback)">Strawberry Skies</span><span class="ex-d" style="font-family:'Quicksand', var(--fallback); font-weight:500">SAT · JUNE 6 · 8 PM</span><span class="ex-l">Dancing Script + Quicksand · loopy + soft</span></div>
+        <div class="ex"><span class="ex-t" style="font-family:'Pirata One', var(--fallback)">Iron Storm</span><span class="ex-d" style="font-family:'Oswald', var(--fallback)">OCT 13 · DOORS 7 PM</span><span class="ex-l">Pirata One + Oswald · sharp + tall</span></div>
+        <div class="ex"><span class="ex-t" style="font-family:'Luckiest Guy', var(--fallback)">BOUNCE BUDDIES</span><span class="ex-d" style="font-family:'Poppins', var(--fallback)">1–4 PLAYERS · AGES 6+</span><span class="ex-l">Luckiest Guy + Poppins · chunky + friendly</span></div>
+      </div>
+    </section>
+  </header>
+</div>
+
+<div class="controls">
+  <div class="wrap controls-inner">
+    <p class="lede">Click a title font and a details font to see them together. Type a name to try your own title.</p>
+    <div class="preview-bar">
+      <input id="preview-text" type="text" maxlength="40" placeholder="Band, game or movie name" autocomplete="off" aria-label="Preview text">
+      <button id="preview-reset" type="button">Reset</button>
+    </div>
+    <div class="cats" id="cats" role="radiogroup" aria-label="Category"></div>
+    <div class="tabs" role="tablist" aria-label="Genre" id="tabs"></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <main id="panels"></main>
+
+  <footer>
+    <p>Every font here is in your slides or on a published list of Canva fonts. Fonts under “more in Canva only” can't be previewed outside Canva, so search for them there. PRO fonts need Canva Pro, which Canva for Education includes.</p>
+    <div class="sources">
+      <a href="https://bloggingguide.com/what-fonts-are-on-squarespace-and-canva/">Google Fonts in Canva</a>
+      <a href="https://fabrikbrands.com/best-retro-fonts-on-canva-retro-canva-fonts/">Retro</a>
+      <a href="https://fabrikbrands.com/best-80s-fonts-on-canva-for-groovy-retro-design/">80s</a>
+      <a href="https://macaronsandmimosas.com/ultimate-list-of-groovy-retro-fonts-on-canva/">Groovy</a>
+      <a href="https://bloggingguide.com/best-graffiti-fonts-in-canva/">Graffiti</a>
+      <a href="https://bloggingguide.com/best-futuristic-fonts-in-canva/">Futuristic</a>
+      <a href="https://fabrikbrands.com/best-old-english-fonts-on-canva-for-vintage-design/">Old English</a>
+      <a href="https://www.thecreativesdesk.com/15-free-spooky-canva-halloween-fonts/">Spooky</a>
+      <a href="https://bloggingguide.com/best-halloween-fonts-in-canva/">Halloween</a>
+    </div>
+  </footer>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const DECK_PAIRS = new Set(["Retro arcade","Racing","Platformer","Space adventure","Indie girly","Hip hop","Metal"]);
+const PRO = new Set(["Cristik","Boxing","Wednesday","Amstrong","Weiss Rundgotisch"]);
+
+/* FONT-DATA-START */
+const GENRES = [
+{
+  id: "video-games", label: "Video games", color: "--games",
+  detailSample: "1–4 players · Ages 10+ · Coming soon",
+  intro: "Pick one title font from the style that fits your game, then one details font for the small text.",
+  pairings: [
+    { name: "Retro arcade", t: "Press Start 2P", d: "Montserrat", title: "COIN QUEST", d1: "1–2 players · Ages 8 and up" },
+    { name: "Racing", t: "Russo One", d: "Barlow", title: "NITRO RUSH", d1: "4 players · online" },
+    { name: "Platformer", t: "Luckiest Guy", d: "Poppins", title: "BOUNCE BUDDIES", d1: "1–4 players · Ages 6 and up" },
+    { name: "Space adventure", t: "Orbitron", d: "Oswald", title: "NOVA STRIKE", d1: "1 player · Ages 10+" },
+    { name: "Horror", t: { n: "Butcherman Caps", g: "Butcherman" }, d: "Special Elite", title: "NIGHT SHIFT", d1: "1 player · Ages 13+" },
+    { name: "Fantasy RPG", t: "Cinzel Decorative", d: "Cormorant Garamond", title: "Ember Throne", d1: "1 player · Ages 10+" },
+    { name: "Action shooter", t: "Black Ops One", d: "Oswald", title: "STEEL RAID", d1: "2–8 players · online" },
+    { name: "Party game", t: "Lilita One", d: "Nunito", title: "SNACK ATTACK", d1: "1–4 players · Ages 6 and up" }
+  ],
+  styles: [
+    { name: "Retro arcade & pixel", vibe: "Blocky, like an 8-bit screen",
+      fonts: ["Press Start 2P","VT323","Odibee Sans","Space Mono","IBM Plex Mono","Courier Prime","Lekton"],
+      canva: ["Arcade Gamer","Retropix","Megapixel","Nine by Five","Basis33","29LT Arapix","FS Gravity","Cristik"] },
+    { name: "Racing & sports", vibe: "Fast, slanted, sporty",
+      fonts: ["Russo One","Racing Sans One","Contrail One","Graduate","Squada One","Kumar One","Passion One","Francois One","Hammersmith One","Bungee"],
+      canva: ["Road Race","Sports World","Quad","Romman","Lastica","Magz","Mokoto Glitch 2","Boxing"] },
+    { name: "Platformer & cartoon", vibe: "Chunky, bouncy, friendly",
+      fonts: ["Luckiest Guy","Chewy","Lilita One","Bangers","Carter One","Coiny","Sigmar One","Chango",{n:"Fredoka",w:600},"Sniglet","Kavoon","Freckle Face","Londrina Solid","Bungee Shade"],
+      canva: ["Comica","Noot","Lazydog","Sensei","Gliker","Shiba","CloudSoft"] },
+    { name: "Space & sci-fi", vibe: "Smooth, wide, futuristic",
+      fonts: ["Orbitron","Michroma","Tomorrow","Exo 2","Gruppo","Jura","Megrim","Nixie One","Advent Pro","Rajdhani"],
+      canva: ["Mokoto","Cosmic Octo","Wide","Inndam","Academy","Cheddar Gothic"] },
+    { name: "Horror & survival", vibe: "Drippy, scratchy, creepy",
+      fonts: [{n:"Butcherman Caps",g:"Butcherman"},"Rubik Beastly","Finger Paint","Special Elite","Cabin Sketch"],
+      canva: ["Jeepers","Max Somsin","Abys","Besom","Shlop","Charu Chandan Blood Drip","Lava Pro Grunge","Moonlight","Chapbook","Beast","Mons","Fibre","Tallow Sans Pen","Inlander Outline Texture"] },
+    { name: "Fantasy & RPG", vibe: "Old, carved, magical",
+      fonts: ["Cinzel Decorative","Cinzel","Diplomata SC","Berkshire Swash","Marcellus","Lancelot","Glass Antiqua","IM Fell English","Forum"],
+      canva: ["Celandine","Obra Letra","Halja"] },
+    { name: "Action & shooter", vibe: "Tough, military, stenciled",
+      fonts: ["Black Ops One","Stardos Stencil","Allerta Stencil","Six Caps","Bebas Neue","Anton","League Gothic","Candal"],
+      canva: ["TT Supermolot Condensed","Norwester"] }
+  ],
+  details: { vibe: "Player count, rating, tagline",
+    fonts: ["Montserrat","Barlow","Poppins","Oswald","Titillium Web","Roboto","Lato","Nunito","Roboto Mono","Ropa Sans","Questrial"] }
+},
+{
+  id: "indie-pop", label: "Indie pop", color: "--music",
+  detailSample: "Sat · June 6 · 8 PM · The Velvet Room",
+  intro: "Pick a title font with personality, then a soft, simple details font.",
+  pairings: [
+    { name: "Indie girly", t: "Dancing Script", d: "Quicksand", title: "Strawberry Skies", d1: "Sat · June 6 · 8 PM" },
+    { name: "Bubblegum", t: { n: "Fredoka", w: 600 }, d: "Nunito", title: "Soda Pop", d1: "Fri · May 2 · 7 PM" },
+    { name: "70s groovy", t: "Oleo Script", d: "Josefin Sans", title: "Golden Hour", d1: "Sun · Aug 9 · 6 PM" },
+    { name: "Bedroom pop", t: "Caveat", d: "Space Mono", title: "late night thoughts", d1: "Thu · Oct 1 · 9 PM" },
+    { name: "Dream pop", t: "Playfair Display", d: "Raleway", title: "Velvet Moon", d1: "Fri · Nov 13 · 8 PM" },
+    { name: "Neon roller rink", t: "Monoton", d: "Questrial", title: "NEON HEART", d1: "Sat · Feb 14 · 7 PM" },
+    { name: "Coquette", t: "Pacifico", d: "Josefin Sans", title: "Cherry Cola", d1: "Wed · July 7 · 8 PM" },
+    { name: "Zine cover", t: "Abril Fatface", d: "Montserrat", title: "Paper Hearts", d1: "Album out Oct 30" }
+  ],
+  styles: [
+    { name: "Dreamy script", vibe: "Loopy and romantic",
+      fonts: ["Dancing Script","Pacifico","Sacramento","Great Vibes","Satisfy","Yellowtail","Lobster","Courgette","Grand Hotel","Clicker Script","Allura","Parisienne","Tangerine","Yesteryear","Euphoria Script","Pinyon Script","League Script","Niconne","Alex Brush"],
+      canva: ["Amsterdam Three","Bloom Skirt","Daydream","Apricots","Halimum","Playlist Script","Brusher","Railey","Nickainley","Dita Sweet","AyrSaturday Night Script","Laries Script","Candice","The Something Script","Magnolia Script"] },
+    { name: "Bubbly & soft", vibe: "Round, cute, friendly",
+      fonts: [{n:"Fredoka",w:600},"Quicksand","Comfortaa","Varela Round","Sniglet","Capriola","Londrina Solid","Chewy"],
+      canva: ["CloudSoft","Shiba","One Little Font","Blogger","Gliker"] },
+    { name: "Retro & groovy", vibe: "70s and 80s energy",
+      fonts: ["Monoton","Limelight","Oleo Script","Fascinate","Fascinate Inline","Vast Shadow","Ribeye","Trochut","Della Respira","Corben","Poiret One","Bungee Shade"],
+      canva: ["Genty","Tan Kindred","Bright Retro","Kooka","Bogart","Rundeck","Tan Moonlight","Tan Buster","Barbra","Arsenica","EFCO Brookshire","Lucidity Condensed","Margin","Bernier Shade"] },
+    { name: "Handwritten & DIY", vibe: "Messy on purpose",
+      fonts: ["Caveat","Gloria Hallelujah","Homemade Apple","Amatic SC","Architects Daughter","Coming Soon","Gochi Hand","Just Another Hand","Kalam","Give You Glory","Over the Rainbow","Sue Ellen Francisco","Walter Turncoat","Crafty Girls","Schoolbell","Dekko","Sriracha"],
+      canva: ["Handy Casual","Aloja"] },
+    { name: "Elegant & editorial", vibe: "Magazine and vinyl covers",
+      fonts: ["Playfair Display","Abril Fatface",{n:"Fraunces",w:700},"Cormorant Garamond","Gilda Display","Prata","Yeseva One","Vidaloka","Antic Didone","Rozha One","Libre Baskerville","Julius Sans One"],
+      canva: ["The Youngest Serif","Beatrix Antiqua","Coco Gothic"] },
+    { name: "Quirky & art school", vibe: "Outlines and odd shapes",
+      fonts: ["Londrina Sketch","Londrina Shadow","Bungee Outline","Kumar One Outline","Megrim","Nixie One","Cabin Sketch"],
+      canva: ["Neoneon","Lucidity Psych Outline","Marykate Outline","Sifonn Outline","Canter 3d"] }
+  ],
+  details: { vibe: "Date, venue, tickets",
+    fonts: ["Quicksand","Poppins","Nunito","Josefin Sans","Raleway","Questrial","Didact Gothic","Montserrat","Space Mono","Lato"] }
+},
+{
+  id: "hip-hop", label: "Hip hop", color: "--music",
+  detailSample: "Fri · 8 PM · Eastside Park · Free",
+  intro: "Go loud with graffiti, giant block letters or Old English, then add a bold, strong details font.",
+  pairings: [
+    { name: "Hip hop", t: "Permanent Marker", d: "League Spartan", title: "BLOCK PARTY", d1: "Fri · 8 PM · Eastside Park" },
+    { name: "Spray paint", t: "Lacquer", d: "Montserrat", title: "CITY LIGHTS", d1: "Sat · 9 PM · Arts District" },
+    { name: "Heavyweight", t: "Anton", d: "Space Mono", title: "NO DAYS OFF", d1: "Out Friday" },
+    { name: "West coast", t: "UnifrakturMaguntia", d: "Bebas Neue", title: "Golden State", d1: "Sun · 7 PM · All ages" },
+    { name: "Mixtape", t: "Stardos Stencil", d: "Francois One", title: "CONCRETE", d1: "Drops 03.05.27" },
+    { name: "Summer jam", t: "Kaushan Script", d: "Oswald", title: "Sunset Drive", d1: "Sat · 4 PM · Venice Beach" },
+    { name: "Bubble letters", t: "Knewave", d: "Montserrat", title: "BOOMBOX", d1: "Fri · 6 PM · Rec Center" },
+    { name: "90s throwback", t: "Alfa Slab One", d: "Ropa Sans", title: "RAP CITY", d1: "Thu · 8 PM" }
+  ],
+  styles: [
+    { name: "Graffiti & marker", vibe: "Spray paint and wall tags",
+      fonts: ["Permanent Marker","Lacquer","Knewave","Bangers","Leckerli One","Freckle Face","Londrina Solid"],
+      canva: ["Sprite Graffiti","Bright Sunshine","Porcelain","Quiapo","Abys","Besom","Lifelogo Easy","Graffitica","Banaue","Road Race","Urban Jungle","Kust","Genty"] },
+    { name: "Bold block letters", vibe: "Huge, heavy, loud",
+      fonts: ["Anton","Bebas Neue","Archivo Black","Rubik One","Rubik Mono One","Bungee","Ultra","Alfa Slab One","Passion One","Sigmar One","Chango","Erica One","Bevan","Candal","League Gothic","Francois One"],
+      canva: ["Norwester","Hatton Black","Rundeck"] },
+    { name: "Old English & blackletter", vibe: "Classic West Coast lettering",
+      fonts: ["UnifrakturMaguntia","Pirata One","Germania One","IM Fell English"],
+      canva: ["Engravers' Old English","Doppler","Obra Letra","Halja","Mestizo","Blak","Abibas","JS Chanok","Celandine","Isabella","Brixton","EFCO Brookshire","Wednesday","Amstrong","Weiss Rundgotisch"] },
+    { name: "Brush & signature", vibe: "Fast brush strokes",
+      fonts: ["Kaushan Script","Mr Dafoe","Redressed","Yellowtail","Caveat Brush","Herr Von Muellerhoff"],
+      canva: ["Brusher","Amsterdam Three"] },
+    { name: "Stencil & varsity", vibe: "Street stencils, college jackets",
+      fonts: ["Black Ops One","Stardos Stencil","Allerta Stencil","Graduate","Squada One","Six Caps"],
+      canva: ["Boxing","Sports World"] }
+  ],
+  details: { vibe: "Date, place, lineup",
+    fonts: ["League Spartan","Montserrat","Oswald","Roboto","Pathway Gothic One","Ropa Sans","Yanone Kaffeesatz","Space Mono","Barlow","Poppins"] }
+},
+{
+  id: "metal", label: "Metal", color: "--music",
+  detailSample: "Oct 13 · Doors 7 PM · All ages",
+  intro: "Pick a spiky or gothic title font, then a tall, tough details font.",
+  pairings: [
+    { name: "Metal", t: "Pirata One", d: "Oswald", title: "Iron Storm", d1: "Oct 13 · Doors 7 PM" },
+    { name: "Gothic", t: "UnifrakturMaguntia", d: "League Gothic", title: "Night Raven", d1: "Fri · Dec 4 · 8 PM" },
+    { name: "Horror metal", t: { n: "Butcherman Caps", g: "Butcherman" }, d: "Special Elite", title: "GRAVE DIGGER", d1: "Sat · Oct 31 · 9 PM" },
+    { name: "Epic", t: "Cinzel", d: "Pathway Gothic One", title: "KINGDOM OF ASH", d1: "Sun · Mar 7 · 7 PM" },
+    { name: "Thrash", t: "League Gothic", d: "Special Elite", title: "RUST & BONE", d1: "Thu · Apr 2 · 8 PM" },
+    { name: "Beast mode", t: "Rubik Beastly", d: "Oswald", title: "Wolf Pack", d1: "Sat · June 19 · 10 PM" },
+    { name: "Punk", t: "Permanent Marker", d: "Special Elite", title: "LOUD KIDS", d1: "No cover · All ages" },
+    { name: "Viking", t: "Germania One", d: "Yanone Kaffeesatz", title: "Thunder Hall", d1: "Wed · Sept 9 · 8 PM" }
+  ],
+  styles: [
+    { name: "Blackletter & gothic", vibe: "The classic metal look",
+      fonts: ["Pirata One","UnifrakturMaguntia","Germania One","IM Fell English"],
+      canva: ["Engravers' Old English","Halja","Obra Letra","Doppler","Celandine","Mestizo","Blak","Abibas","JS Chanok","Isabella","ITC Blackadder","Brixton","Wednesday","Amstrong","Weiss Rundgotisch"] },
+    { name: "Horror & drip", vibe: "Dripping and clawed",
+      fonts: [{n:"Butcherman Caps",g:"Butcherman"},"Rubik Beastly","Finger Paint","Cabin Sketch"],
+      canva: ["Jeepers","Max Somsin","Abys","Besom","Shlop","Charu Chandan Blood Drip","Lava Pro Grunge","Beast","Mons","Fibre","Tallow Sans Pen","Inlander Outline Texture","Moonlight","Chapbook"] },
+    { name: "Tall & tough", vibe: "Narrow, heavy capitals",
+      fonts: ["Oswald","Bebas Neue","League Gothic","Six Caps","Pathway Gothic One","Yanone Kaffeesatz","Anton","Squada One","Francois One"],
+      canva: ["TT Supermolot Condensed","Norwester"] },
+    { name: "Ancient & epic", vibe: "Carved in stone",
+      fonts: ["Cinzel","Cinzel Decorative","Diplomata SC","Marcellus","Forum","Cormorant SC","Bevan","Vast Shadow"],
+      canva: [] },
+    { name: "Punk, grunge & rock", vibe: "Rough, photocopied flyers",
+      fonts: ["Special Elite","Permanent Marker","Courier Prime","Bree Serif","Ultra"],
+      canva: ["Greenth Grunge","Bowl","Rundeck Texture","Kust","Seattle Sans","Edo","Villagers Grunge","Glassure","Nexa Rust","King Of Rock","ITC Bottleneck","Harlow","Zamruds"] }
+  ],
+  details: { vibe: "Date, venue, age limit",
+    fonts: ["Oswald","Bebas Neue","League Gothic","Pathway Gothic One","Special Elite","Yanone Kaffeesatz","Montserrat","Barlow","Roboto","Squada One"] }
+},
+{
+  id: "pop", label: "Pop", color: "--music", pairings: [],
+  detailSample: "Sat · May 9 · 7 PM · The Forum",
+  styles: [
+    { name: "Big & bold", vibe: "Bright, chunky and catchy",
+      fonts: ["Rubik One","Archivo Black","Bungee","Sigmar One","Lilita One","Passion One","Chango","Coiny","Erica One"],
+      canva: ["Brasika","Tropikal","Gliker"] },
+    { name: "Glam script", vibe: "Sparkly and confident",
+      fonts: ["Pacifico","Lobster","Yellowtail","Kaushan Script","Grand Hotel","Oleo Script","Satisfy","Courgette"],
+      canva: ["Bright Retro","Playlist Script","Brusher"] },
+    { name: "Thin & modern", vibe: "Clean, airy and stylish",
+      fonts: ["Julius Sans One","Poiret One","Gruppo","Josefin Sans","Raleway","Questrial"],
+      canva: ["Glacial Indifference","Hero","Garet","Coco Gothic"] }
+  ],
+  details: { vibe: "Date, venue, tickets", fonts: ["Montserrat","Poppins","Raleway","Josefin Sans","Nunito","Questrial","Lato"] }
+},
+{
+  id: "k-pop", label: "K-pop", color: "--music", pairings: [],
+  detailSample: "World tour 2027 · Sat · 8 PM",
+  styles: [
+    { name: "Cute & bubbly", vibe: "Soft, round and sweet",
+      fonts: [{n:"Fredoka",w:600},"Sniglet","Coiny","Varela Round","Comfortaa","Capriola","Chewy","Kavoon"],
+      canva: ["CloudSoft","Shiba","One Little Font"] },
+    { name: "Sleek & futuristic", vibe: "Sharp, wide and high-tech",
+      fonts: ["Michroma","Orbitron","Tomorrow","Gruppo","Megrim","Exo 2","Advent Pro","Monda"],
+      canva: ["Mokoto","Wide","Magz"] },
+    { name: "Y2K & outline", vibe: "Shiny 2000s energy",
+      fonts: ["Bungee Outline","Bungee Shade","Monoton","Kumar One Outline","Londrina Shadow","Rubik Mono One"],
+      canva: ["Neoneon","Canter 3d"] }
+  ],
+  details: { vibe: "Tour name, date, city", fonts: ["Montserrat","Poppins","Nunito","Questrial","Rajdhani","Lato"] }
+},
+{
+  id: "r-and-b", label: "R&B", color: "--music", pairings: [],
+  detailSample: "Fri · Feb 12 · 9 PM · The Fonda",
+  styles: [
+    { name: "Smooth script", vibe: "Silky and romantic",
+      fonts: ["Great Vibes","Allura","Parisienne","Pinyon Script","Tangerine","Alex Brush","Clicker Script","Herr Von Muellerhoff","Mr Dafoe"],
+      canva: ["Halimum","Nickainley","Amsterdam Three"] },
+    { name: "Classy serif", vibe: "Elegant, like a luxury album cover",
+      fonts: ["Playfair Display","Abril Fatface","Gilda Display","Prata","Rozha One","Vidaloka","Yeseva One","Antic Didone","Cormorant Garamond"],
+      canva: ["The Youngest Serif","Beatrix Antiqua"] },
+    { name: "70s soul", vibe: "Funky and groovy",
+      fonts: ["Limelight","Fascinate","Trochut","Della Respira","Corben","Monoton"],
+      canva: ["Genty","Tan Kindred","Bogart","Barbra"] }
+  ],
+  details: { vibe: "Date, venue, tickets", fonts: ["Raleway","Josefin Sans","Montserrat","Lato","Poppins","Didact Gothic"] }
+},
+{
+  id: "rock", label: "Rock", color: "--music", pairings: [],
+  detailSample: "Sat · Aug 22 · 8 PM · The Troubadour",
+  styles: [
+    { name: "Classic rock", vibe: "Bold, retro and legendary",
+      fonts: ["Bree Serif","Ultra","Alfa Slab One","Bevan","Limelight","Fascinate","Vampiro One","Bungee"],
+      canva: ["ITC Bottleneck","Harlow","King Of Rock","Nexa Rust","Zamruds"] },
+    { name: "Garage & grunge", vibe: "Rough and scratchy",
+      fonts: ["Special Elite","Permanent Marker","Courier Prime","Cabin Sketch","Rubik Mono One"],
+      canva: ["Greenth Grunge","Bowl","Rundeck Texture","Kust","Seattle Sans","Edo","Villagers Grunge","Glassure"] },
+    { name: "Stadium rock", vibe: "Tall letters that fill the poster",
+      fonts: ["Oswald","Bebas Neue","Anton","League Gothic","Six Caps","Francois One"],
+      canva: ["Norwester"] }
+  ],
+  details: { vibe: "Date, venue, opening band", fonts: ["Oswald","Bebas Neue","Montserrat","Roboto","Barlow","Special Elite"] }
+},
+{
+  id: "punk-emo", label: "Punk & emo", color: "--music", pairings: [],
+  detailSample: "Fri · 7 PM · Basement show · All ages",
+  styles: [
+    { name: "Cut & paste punk", vibe: "Ransom-note DIY flyers",
+      fonts: ["Permanent Marker","Special Elite","Rubik Mono One","Archivo Black","Bangers","Black Ops One","Stardos Stencil"],
+      canva: ["Kust","Greenth Grunge","Edo"] },
+    { name: "Emo & scene", vibe: "Gothic letters and messy handwriting",
+      fonts: ["UnifrakturMaguntia","Pirata One","Germania One","Homemade Apple","Amatic SC","Caveat","Courier Prime"],
+      canva: ["Engravers' Old English","Halja"] }
+  ],
+  details: { vibe: "Date, place, bands", fonts: ["Space Mono","Courier Prime","Oswald","Roboto Mono","Montserrat","Special Elite"] }
+},
+{
+  id: "country", label: "Country", color: "--music", pairings: [],
+  detailSample: "Sat · June 13 · 7 PM · County Fairgrounds",
+  styles: [
+    { name: "Western slab", vibe: "Wanted posters and rodeo signs",
+      fonts: ["Vast Shadow","Ultra","Bevan","Alfa Slab One","Ribeye","Corben","Coustard","Sanchez","Arvo","Rokkitt","Graduate"],
+      canva: ["EFCO Brookshire","Roller Coaster Serif"] },
+    { name: "Rustic script", vibe: "Hand-lettered and homey",
+      fonts: ["Lobster","Yellowtail","Kaushan Script","Courgette","Oleo Script","Satisfy","Homemade Apple"],
+      canva: ["AyrSaturday Night Script","Laries Script"] }
+  ],
+  details: { vibe: "Date, venue, tickets", fonts: ["Roboto Slab","Oswald","Josefin Sans","Montserrat","Lato","Bebas Neue"] }
+},
+{
+  id: "edm", label: "EDM", color: "--music", pairings: [],
+  detailSample: "Sat · 10 PM–2 AM · Warehouse · 18+",
+  styles: [
+    { name: "Neon & glow", vibe: "Lines that look like light tubes",
+      fonts: ["Monoton","Megrim","Nixie One","Bungee Outline","Kumar One Outline","Londrina Shadow"],
+      canva: ["Neoneon","Lucidity Psych Outline"] },
+    { name: "Digital & techno", vibe: "Screens, code and synthesizers",
+      fonts: ["Orbitron","Michroma","Tomorrow","Exo 2","Jura","Rajdhani","VT323","Press Start 2P","Odibee Sans","Space Mono"],
+      canva: ["Mokoto","Mokoto Glitch 2","Cosmic Octo","Wide","Inndam","Retropix"] }
+  ],
+  details: { vibe: "Lineup, time, age limit", fonts: ["Montserrat","Roboto Mono","Questrial","Titillium Web","Poppins","Barlow"] }
+},
+{
+  id: "latin", label: "Latin", color: "--music", pairings: [],
+  detailSample: "Sáb · 9 PM · Plaza Stage · All ages",
+  styles: [
+    { name: "Bold & festive", vibe: "Bright, chunky and full of energy",
+      fonts: ["Bungee","Rubik One","Sigmar One","Chango","Lilita One","Ribeye","Fascinate","Kavoon","Rakkas","Lalezar"],
+      canva: ["Tropikal","Brasika"] },
+    { name: "Fiesta script", vibe: "Warm and flowing",
+      fonts: ["Pacifico","Lobster","Kaushan Script","Oleo Script","Grand Hotel","Yellowtail"],
+      canva: ["Brusher"] },
+    { name: "Reggaeton street", vibe: "Old English and graffiti",
+      fonts: ["UnifrakturMaguntia","Pirata One","Permanent Marker","Knewave","Lacquer"],
+      canva: ["Mestizo","Sprite Graffiti","Doppler"] }
+  ],
+  details: { vibe: "Date, place, tickets", fonts: ["Montserrat","Poppins","Oswald","Nunito","Bebas Neue","Lato"] }
+},
+{
+  id: "jazz-lofi", label: "Jazz & lo-fi", color: "--music", pairings: [],
+  detailSample: "Thu · 9 PM · The Blue Room · No cover",
+  styles: [
+    { name: "Jazz club", vibe: "Smoky, classy and old-school",
+      fonts: ["Limelight","Poiret One","Monoton","Abril Fatface","Playfair Display","Julius Sans One","Six Caps","Yesteryear"],
+      canva: ["Bogart","Arsenica"] },
+    { name: "Lo-fi & chill", vibe: "Cozy, typed or handwritten",
+      fonts: ["Caveat","Amatic SC","Space Mono","Courier Prime","VT323","Just Another Hand","Gochi Hand"],
+      canva: ["Handy Casual"] }
+  ],
+  details: { vibe: "Date, place, cover charge", fonts: ["Josefin Sans","Raleway","Lato","Montserrat","Roboto Mono","Didact Gothic"] }
+},
+{
+  id: "movies", label: "Movies", color: "--movies",
+  detailSample: "In theaters July 16, 2027 · Rated PG",
+  intro: "Pick a title font that matches the kind of movie, then a clean details font for the date and rating.",
+  pairings: [],
+  styles: [
+    { name: "Action", vibe: "Big, bold and tough",
+      fonts: ["Bebas Neue","Anton","Oswald","League Gothic","Six Caps","Archivo Black","Black Ops One","Russo One","Squada One","Francois One","Passion One"],
+      canva: ["Norwester","TT Supermolot Condensed"] },
+    { name: "Epic & adventure", vibe: "Carved, grand and serious",
+      fonts: ["Cinzel Decorative","Cinzel","Marcellus","Forum","Cormorant SC","Diplomata SC","Trocchi","Playfair Display SC","Cormorant Garamond"],
+      canva: [] },
+    { name: "Animated & family", vibe: "Round, bouncy and cartoony",
+      fonts: ["Chewy",{n:"Fredoka",w:600},"Luckiest Guy","Lilita One","Sniglet","Coiny","Carter One","Chango","Sigmar One","Kavoon","Freckle Face","Londrina Solid","Capriola"],
+      canva: ["Rugrats Sans","Rugrats Display","Comica","Noot","Lazydog","Sensei","Gliker","Shiba","CloudSoft"] },
+    { name: "Comedy", vibe: "Goofy, playful and hand-drawn",
+      fonts: ["Bangers","Permanent Marker","Gochi Hand","Gloria Hallelujah","Coming Soon","Architects Daughter","Walter Turncoat","Schoolbell","Crafty Girls","Kalam"],
+      canva: ["Handy Casual","Comica"] },
+    { name: "Horror", vibe: "Drippy, creepy and unsettling",
+      fonts: [{n:"Butcherman Caps",g:"Butcherman"},"Rubik Beastly","Finger Paint","Special Elite","Cabin Sketch","IM Fell English","UnifrakturMaguntia"],
+      canva: ["Jeepers","Max Somsin","Abys","Besom","Shlop","Charu Chandan Blood Drip","Lava Pro Grunge","Beast","Mons","Fibre","Tallow Sans Pen","Inlander Outline Texture","Moonlight","Chapbook"] },
+    { name: "Sci-fi", vibe: "Sleek, wide and futuristic",
+      fonts: ["Orbitron","Michroma","Tomorrow","Exo 2","Gruppo","Jura","Megrim","Nixie One","Advent Pro","Rajdhani","Julius Sans One"],
+      canva: ["Mokoto","Cosmic Octo","Wide","Inndam","Academy","Cheddar Gothic"] },
+    { name: "Fantasy & fairy tale", vibe: "Magical, like a storybook",
+      fonts: ["Berkshire Swash","Lancelot","Glass Antiqua","Pinyon Script","Great Vibes","Euphoria Script","Niconne","IM Fell English"],
+      canva: ["Celandine","Obra Letra","Halja"] },
+    { name: "Romance & rom-com", vibe: "Soft scripts and elegant serifs",
+      fonts: ["Dancing Script","Pacifico","Sacramento","Allura","Parisienne","Satisfy","Lobster","Playfair Display","Abril Fatface","Gilda Display","Yeseva One"],
+      canva: ["Amsterdam Three","Bloom Skirt","Daydream","Halimum","Nickainley","Dita Sweet"] },
+    { name: "Mystery & thriller", vibe: "Thin, tense and minimal, like a case file",
+      fonts: ["Special Elite","Courier Prime","Pathway Gothic One","Yanone Kaffeesatz","Six Caps","Prata","Libre Baskerville","Antic Didone","Poiret One"],
+      canva: [] }
+  ],
+  details: { vibe: "Release date, rating, actor names",
+    fonts: ["Montserrat","Lato","League Spartan","Nunito","Oswald","Roboto","Raleway","Josefin Sans","Barlow","Bebas Neue","League Gothic","Pathway Gothic One"] }
+}
+];
+/* FONT-DATA-END */
+
+const norm = x => typeof x === "string" ? { n: x } : x;
+const gName = o => o.g || o.n;
+const spec = o => gName(o).replace(/ /g, "+") + (o.w ? ":wght@" + o.w : "");
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const fontStyle = o => `font-family:'${gName(o).replace(/'/g, "\\'")}', var(--fallback);font-weight:${o.w || 400}`;
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+function previewFonts(g) {
+  const all = [];
+  g.sections.forEach(s => s.fonts.forEach(f => all.push(norm(f))));
+  g.details.fonts.forEach(f => all.push(norm(f)));
+  return all;
+}
+
+const loaded = new Set();
+function loadFonts(list) {
+  const specs = [...new Set(list.map(spec))].filter(s => !loaded.has(s));
+  specs.forEach(s => loaded.add(s));
+  for (let i = 0; i < specs.length; i += 10) {
+    const l = document.createElement("link");
+    l.rel = "stylesheet";
+    l.href = "https://fonts.googleapis.com/css2?family=" + specs.slice(i, i + 10).join("&family=") + "&display=swap";
+    document.head.appendChild(l);
+  }
+}
+
+function pairRow(p) {
+  const t = norm(p.t), d = norm(p.d);
+  return `<div class="row pair-row">
+    <span class="t" data-role="title" data-default="${esc(p.title)}" style="${fontStyle(t)}">${esc(p.title)}</span>
+    <span class="d" style="${fontStyle(d)}">${esc(p.d1)}</span>
+    <span class="label"><span class="pname">${esc(p.name)}</span> · <button type="button" class="name-btn" data-copy="${esc(t.n)}">${esc(t.n)}</button> + <button type="button" class="name-btn" data-copy="${esc(d.n)}">${esc(d.n)}</button>${DECK_PAIRS.has(p.name) ? " · from your slides" : ""}</span>
+  </div>`;
+}
+
+const SAMPLES = {
+  "games-retro-arcade-pixel": "COIN QUEST", "games-racing-sports": "NITRO RUSH", "games-platformer-cartoon": "BOUNCE BUDDIES",
+  "games-space-sci-fi": "NOVA STRIKE", "games-horror-survival": "NIGHT SHIFT", "games-fantasy-rpg": "Ember Throne", "games-action-shooter": "STEEL RAID",
+  "pop": "Starlight", "k-pop": "STARDUST CLUB", "hip-hop": "BLOCK PARTY", "r-and-b": "Velvet Nights", "indie-pop": "Strawberry Skies",
+  "rock": "Wild Engines", "punk-emo": "LOUD KIDS", "metal": "Iron Storm", "country": "Dusty Boots", "edm": "PULSE",
+  "latin": "Fiesta Total", "jazz-lofi": "Blue Room Sessions",
+  "movies-action": "LAST STAND", "movies-epic-adventure": "Crown of Ashes", "movies-animated-family": "Pickle & Pop!",
+  "movies-comedy": "Oops, Wrong Planet", "movies-horror": "The Basement", "movies-sci-fi": "The Last Frontier",
+  "movies-fantasy-fairy-tale": "The Moon Mice", "movies-romance-rom-com": "Summer Letters", "movies-mystery-thriller": "The Locked Room"
+};
+
+function pickRow(f, role, showLabel) {
+  const o = norm(f);
+  return `<button type="button" class="row pick" data-pick="${role}" data-font="${esc(o.n)}" data-g="${esc(gName(o))}" data-w="${o.w || 400}" aria-pressed="false">
+    <span class="sample" style="${fontStyle(o)}">${esc(o.n)}</span>${showLabel ? `<span class="label">${esc(o.n)}</span>` : ""}
+  </button>`;
+}
+
+function stageHTML(t) {
+  const sample = SAMPLES[t.id] || t.label;
+  return `<div class="stage">
+    <div class="stage-title" data-role="title" data-default="${esc(sample)}">${esc(sample)}</div>
+    <div class="stage-details">${esc(t.detailSample)}</div>
+    <div class="stage-meta">
+      <span>Title: <button type="button" class="name-btn" data-slot="title"></button></span>
+      <span>Details: <button type="button" class="name-btn" data-slot="details"></button></span>
+      <span class="hint">Click a name to copy it</span>
+    </div>
+  </div>`;
+}
+
+function pick(btn) {
+  if (!btn) return;
+  const panel = btn.closest(".panel");
+  const role = btn.dataset.pick;
+  panel.querySelectorAll(`.pick[data-pick="${role}"]`).forEach(b => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
+  const target = panel.querySelector(role === "title" ? ".stage-title" : ".stage-details");
+  target.style.fontFamily = `'${btn.dataset.g.replace(/'/g, "\\'")}', var(--fallback)`;
+  target.style.fontWeight = btn.dataset.w;
+  const nameBtn = panel.querySelector(`.name-btn[data-slot="${role}"]`);
+  nameBtn.textContent = btn.dataset.font;
+  nameBtn.dataset.copy = btn.dataset.font;
+}
+
+function more(list) {
+  if (!list.length) return "";
+  return `<details class="more"><summary>${list.length} more in Canva only</summary><div class="chips">${list.map(c =>
+    `<button type="button" class="chip" data-copy="${esc(c)}">${esc(c)}${PRO.has(c) ? '<span class="pro">PRO</span>' : ""}</button>`).join("")}</div></details>`;
+}
+
+function panelHTML(t) {
+  const multi = t.sections.length > 1;
+  const left = t.sections.map(s => `<div class="col-section">${multi ? `<h4>${esc(s.name)}</h4>` : ""}<p class="view-vibe">${esc(s.vibe)}</p><div class="rows">${s.fonts.map(f => pickRow(f, "title", true)).join("")}</div>${more(s.canva)}</div>`).join("");
+  const right = `<p class="view-vibe">For the small text: ${esc(t.details.vibe.toLowerCase())}</p><div class="rows">${t.details.fonts.map(f => pickRow(f, "details", false)).join("")}</div>`;
+  return `<div class="panel" id="panel-${t.id}" role="tabpanel" aria-labelledby="tab-${t.id}" style="--accent:var(${t.color})" hidden>
+    ${stageHTML(t)}
+    <div class="cols">
+      <div class="col"><h3>Title fonts</h3>${left}</div>
+      <div class="col col-details"><h3>Details fonts</h3>${right}</div>
+    </div>
+  </div>`;
+}
+
+const byId = id => GENRES.find(g => g.id === id);
+const styleTabs = (g, prefix) => g.styles.map(s => ({ id: prefix + "-" + slug(s.name), label: s.name.split(" & ")[0], color: g.color, sections: [s], details: g.details, detailSample: g.detailSample }));
+const CATS = [
+  { id: "games", label: "Video games", tabs: styleTabs(byId("video-games"), "games") },
+  { id: "music", label: "Music", tabs: ["pop", "k-pop", "hip-hop", "r-and-b", "indie-pop", "rock", "punk-emo", "metal", "country", "edm", "latin", "jazz-lofi"].map(byId).map(g => ({ id: g.id, label: g.label, color: g.color, sections: g.styles, details: g.details, detailSample: g.detailSample })) },
+  { id: "movies", label: "Movies", tabs: styleTabs(byId("movies"), "movies") }
+];
+const TABS = CATS.flatMap(c => c.tabs.map(t => Object.assign(t, { cat: c.id })));
+const lastTab = {};
+let currentCat = null;
+
+const tabsEl = document.getElementById("tabs");
+const panelsEl = document.getElementById("panels");
+const catsEl = document.getElementById("cats");
+catsEl.innerHTML = CATS.map(c => `<label><input type="radio" name="cat" value="${c.id}">${esc(c.label)}</label>`).join("");
+panelsEl.innerHTML = TABS.map(panelHTML).join("");
+document.querySelectorAll(".panel").forEach(p => {
+  pick(p.querySelector('.pick[data-pick="title"]'));
+  pick(p.querySelector('.pick[data-pick="details"]'));
+});
+if (window.ResizeObserver) {
+  const ro = new ResizeObserver(entries => entries.forEach(en => {
+    if (en.target.offsetHeight) document.documentElement.style.setProperty("--stage-h", en.target.offsetHeight + "px");
+  }));
+  document.querySelectorAll(".stage").forEach(s => ro.observe(s));
+}
+function renderTabs(cat) {
+  tabsEl.innerHTML = CATS.find(c => c.id === cat).tabs.map(t =>
+    `<button type="button" class="tab" role="tab" id="tab-${t.id}" aria-controls="panel-${t.id}" aria-selected="false" tabindex="-1" data-id="${t.id}" style="--c:var(${t.color})">${esc(t.label)}</button>`).join("");
+}
+
+const input = document.getElementById("preview-text");
+function applyPreview() {
+  const v = input.value.trim();
+  document.querySelectorAll('[data-role="title"]').forEach(el => { el.textContent = v || el.dataset.default; });
+}
+
+function show(id, focusTab) {
+  const t = TABS.find(x => x.id === id) || TABS[0];
+  if (t.cat !== currentCat) {
+    currentCat = t.cat;
+    renderTabs(t.cat);
+    catsEl.querySelector(`input[value="${t.cat}"]`).checked = true;
+  }
+  lastTab[t.cat] = t.id;
+  document.documentElement.style.setProperty("--accent", `var(${t.color})`);
+  tabsEl.querySelectorAll(".tab").forEach(b => {
+    const on = b.dataset.id === t.id;
+    b.setAttribute("aria-selected", on ? "true" : "false");
+    b.tabIndex = on ? 0 : -1;
+    if (on && focusTab) b.focus();
+  });
+  TABS.forEach(x => { document.getElementById("panel-" + x.id).hidden = x.id !== t.id; });
+  loadFonts(previewFonts(t));
+}
+
+tabsEl.addEventListener("click", e => {
+  const t = e.target.closest(".tab");
+  if (!t) return;
+  if (location.hash !== "#" + t.dataset.id) location.hash = t.dataset.id;
+  else show(t.dataset.id);
+});
+tabsEl.addEventListener("keydown", e => {
+  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+  const ids = CATS.find(c => c.id === currentCat).tabs.map(t => t.id);
+  const cur = ids.indexOf(document.activeElement.dataset.id);
+  if (cur < 0) return;
+  const next = ids[(cur + (e.key === "ArrowRight" ? 1 : ids.length - 1)) % ids.length];
+  location.hash = next;
+  show(next, true);
+});
+window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+
+input.addEventListener("input", applyPreview);
+document.getElementById("preview-reset").addEventListener("click", () => { input.value = ""; applyPreview(); input.focus(); });
+
+const toast = document.getElementById("toast");
+let toastTimer;
+function say(msg) {
+  toast.textContent = msg;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+}
+document.addEventListener("click", e => {
+  const pk = e.target.closest(".pick");
+  if (pk) { pick(pk); return; }
+  const b = e.target.closest("[data-copy]");
+  if (!b) return;
+  const name = b.dataset.copy;
+  const done = () => say(`Copied “${name}”. Paste it into Canva’s font search.`);
+  try {
+    navigator.clipboard.writeText(name).then(done, () => say(`Search Canva for “${name}”`));
+  } catch (err) { say(`Search Canva for “${name}”`); }
+  if (b.classList.contains("row")) { b.classList.add("copied"); setTimeout(() => b.classList.remove("copied"), 900); }
+});
+
+catsEl.addEventListener("change", e => {
+  const cat = e.target.value;
+  const id = lastTab[cat] || CATS.find(c => c.id === cat).tabs[0].id;
+  if (location.hash !== "#" + id) location.hash = id;
+  else show(id);
+});
+
+show(location.hash.slice(1) || TABS[0].id);
+</script>
+
+</body></html>

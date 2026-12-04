@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Font Detective Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Interface fonts -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Lexend:wght@400;500;700&display=swap">
+<!-- Quiz fonts (all from Canva's font library). display=block so a fallback font never shows as a wrong clue. -->
+<link class="qf" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Serif&family=Poppins&family=Satisfy&family=Coming+Soon&family=Bungee+Shade&family=Courier+Prime&family=Libre+Baskerville&family=Lora&family=Merriweather&family=Cinzel&family=Cormorant+Garamond&family=Roboto+Slab&family=Arvo&display=block">
+<link class="qf" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat&family=Open+Sans&family=Raleway&family=Oswald&family=Quicksand&family=Josefin+Sans&family=Archivo+Black&family=Varela+Round&family=Great+Vibes&family=Pinyon+Script&family=Parisienne&family=Dancing+Script&family=Pacifico&family=Sacramento&family=Yellowtail&display=block">
+<link class="qf" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Caveat&family=Amatic+SC&family=Architects+Daughter&family=Gloria+Hallelujah&family=Gochi+Hand&family=Kalam&family=Fascinate+Inline&family=Londrina+Shadow&family=Luckiest+Guy&family=Bangers&family=Black+Ops+One&family=Cabin+Sketch&family=Raleway+Dots&family=Bungee+Outline&family=Space+Mono&family=Roboto+Mono&family=Anonymous+Pro&family=IBM+Plex+Mono&display=block">
+<style>
+:root{
+  /* layout: one-screen app; quiz column (specimen flexes to fill) + clue guide sidebar, on graph paper. Light theme only. */
+  --paper:#f4f6fc;
+  --grid:rgba(47,91,255,.07);
+  --card:#ffffff;
+  --ink:#191c3a;
+  --muted:#565d82;
+  --line:#d6dbef;
+  --accent:#2f5bff;
+  --accent-ink:#ffffff;
+  --shadow:#191c3a;
+
+  --good:#11804c; --good-soft:#e3f6ec;
+  --bad:#c9302c;  --bad-soft:#fde8e6;
+  --close:#a85f00; --close-soft:#fff1d6;
+
+  --c-serif:#2f5bff; --c-sans:#e0453b; --c-script:#9b3fd0;
+  --c-hand:#1c9a5e;  --c-display:#e39500; --c-mono:#0d8597;
+
+  --font-display:"Bungee","Arial Black",system-ui,sans-serif;
+  --font-body:"Lexend",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{height:100%}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background-color:var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:26px 26px;
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:1rem;
+  line-height:1.45;
+}
+.app{height:100%;min-height:480px;max-width:1280px;margin:0 auto;padding:14px 20px 16px;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
+
+/* Header */
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px}
+.brand{display:flex;gap:12px;align-items:center;min-width:0}
+.brand svg{width:42px;height:42px;color:var(--accent);flex:none}
+h1{font-family:var(--font-display);font-weight:400;font-size:clamp(1.3rem,2.6vw,1.9rem);line-height:1;margin:0}
+.tag{margin:3px 0 0;color:var(--muted);font-size:.88rem}
+@media (max-width:880px){.tag{display:none}}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.field{display:flex;align-items:center;gap:6px;font-size:.92rem;color:var(--muted)}
+select{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:4px 8px;cursor:pointer}
+.switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;color:var(--ink);font-size:.92rem}
+.switch input{appearance:none;-webkit-appearance:none;width:40px;height:22px;border-radius:99px;background:var(--line);position:relative;margin:0;cursor:pointer;transition:background .15s}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .15s}
+.switch input:checked{background:var(--accent)}
+.switch input:checked::after{transform:translateX(18px)}
+
+.btn{font:inherit;font-weight:500;font-size:.95rem;border-radius:12px;padding:8px 14px;cursor:pointer;border:2px solid transparent;transition:transform .1s, box-shadow .1s, border-color .15s;white-space:nowrap}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--ink);box-shadow:3px 3px 0 var(--shadow)}
+.btn.primary:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
+.btn.ghost{background:var(--card);color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--accent)}
+#clueBtn{display:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+.banner{position:fixed;left:16px;right:16px;bottom:16px;z-index:30;max-width:640px;margin:0 auto;padding:12px 16px;border-radius:12px;background:var(--bad-soft);border:2px solid var(--bad)}
+
+/* Main layout */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;min-height:0}
+body.hard .layout{grid-template-columns:minmax(0,1fr)}
+.play{display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;min-height:0;min-width:0}
+#quiz{display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:10px;min-height:0}
+
+.status{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;font-weight:500;font-size:.95rem}
+.status p{margin:0}
+.dots{list-style:none;margin:0;padding:0;display:flex;gap:5px;flex:1;flex-wrap:wrap;min-width:100px}
+.dots li{width:12px;height:12px;border-radius:50%;background:var(--card);border:2px solid var(--line)}
+.dots li.is-current{border-color:var(--ink);transform:scale(1.2)}
+.dots li.is-good{background:var(--good);border-color:var(--good)}
+.dots li.is-bad{background:var(--bad);border-color:var(--bad)}
+.score{padding:2px 12px;border-radius:99px;background:var(--card);border:2px solid var(--line);font-variant-numeric:tabular-nums}
+
+/* Specimen card: fills the leftover height; its text scales to the card */
+.specimen{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;background:var(--card);border:2px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--shadow);padding:10px 22px 14px}
+.spec-head{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;border-bottom:2px dashed var(--line);padding-bottom:8px;min-height:40px}
+.spec-head h2{margin:0;font-size:1rem;font-weight:700}
+.spec-head h2.solved{font-size:1.15rem}
+.canva-hint{margin-left:auto;color:var(--muted);font-size:.82rem}
+.chip{--cat:var(--accent);display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:99px;font-family:var(--font-body);font-size:.82rem;font-weight:500;color:var(--ink);background:var(--card);background:color-mix(in srgb, var(--cat) 14%, var(--card));border:1.5px solid var(--cat);white-space:nowrap}
+.chip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--cat)}
+
+.spec-body{container-type:size;container-name:spec;min-height:0;overflow:hidden;color:var(--ink);font-weight:400;font-style:normal;font-synthesis:none}
+.specimen.is-loading .spec-body{visibility:hidden}
+.spec-inner{height:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr);column-gap:24px;row-gap:2px;padding-top:6px}
+.glyphs{grid-column:1;grid-row:1;margin:0;white-space:nowrap;line-height:1.18;font-size:clamp(1.8rem, min(30cqh, 11cqw), 7rem)}
+.phrase{grid-column:1;grid-row:2;margin:0;line-height:1.28;text-wrap:balance;overflow-wrap:anywhere;font-size:clamp(1rem, min(11cqh, 5cqw), 2.8rem)}
+.alpha{grid-column:1;grid-row:3;align-self:end;margin:0;min-width:0;line-height:1.45;word-break:break-all;font-size:clamp(.78rem, min(4.6cqh, 2cqw), 1.2rem)}
+.width{grid-column:2;grid-row:1 / 4;align-self:end;display:grid;justify-items:start;padding:5px 10px 7px;border-radius:10px;background:var(--paper);border:1.5px solid var(--line);line-height:1.2;font-size:clamp(.85rem, min(8cqh, 3cqw), 1.6rem)}
+.wlabel{font-family:var(--font-body);font-size:.66rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:1px;line-height:1.4}
+@container spec (max-height: 260px){ .alpha{display:none} }
+@container spec (max-width: 480px){
+  .spec-inner{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto}
+  .glyphs{font-size:clamp(1.8rem, min(24cqh, 13cqw), 5rem)}
+  .phrase{font-size:clamp(1rem, min(10cqh, 6cqw), 2rem)}
+  .alpha{display:none}
+  .width{grid-column:1;grid-row:4;justify-self:start;font-size:clamp(.85rem, min(6cqh, 4.4cqw), 1.2rem)}
+}
+
+.loading{display:none;position:absolute;inset:56px 22px 14px;align-content:center;justify-items:center;gap:10px;text-align:center;color:var(--muted)}
+.loading p{margin:0;max-width:40ch}
+.specimen.is-loading .loading{display:grid}
+
+/* Answers */
+.answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ans{--cat:var(--accent);display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 10px;font:inherit;font-weight:500;font-size:.98rem;color:var(--ink);text-align:left;background:var(--card);border:2px solid var(--line);border-left:7px solid var(--cat);border-radius:12px;cursor:pointer;transition:transform .1s, border-color .15s, background .15s, opacity .15s}
+.ans:hover:not(:disabled){border-color:var(--cat);transform:translateY(-2px)}
+.ans:disabled{cursor:default}
+.answers.is-waiting .ans{opacity:.55}
+.ans-key{flex:none;width:22px;height:22px;display:grid;place-items:center;border-radius:6px;font-size:.74rem;color:var(--muted);border:1.5px solid var(--line)}
+.ans-ag{flex:none;font-size:1.35rem;line-height:1;width:2.3ch;text-align:center;font-weight:400}
+.ans-name{min-width:0}
+.ans.is-correct{background:var(--good-soft);border-color:var(--good)}
+.ans.is-wrong{background:var(--bad-soft);border-color:var(--bad)}
+.ans.is-dim{opacity:.45}
+.ans.is-correct .ans-name::after{content:" \2713";color:var(--good);font-weight:700}
+.ans.is-wrong .ans-name::after{content:" \2717";color:var(--bad);font-weight:700}
+body.hard .ans-ag{display:none}
+
+/* Feedback: always holds its space so nothing jumps */
+.feedback{--fb:var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:center;min-height:78px;padding:9px 14px;border-radius:12px;background:var(--card);border:2px solid var(--fb);border-left-width:8px}
+.feedback[data-kind="good"]{--fb:var(--good);background:var(--good-soft)}
+.feedback[data-kind="bad"]{--fb:var(--bad);background:var(--bad-soft)}
+.feedback[data-kind="close"]{--fb:var(--close);background:var(--close-soft)}
+.fb-title{margin:0;grid-column:1;font-weight:700;font-size:1.02rem}
+.fb-text{margin:0;grid-column:1;font-size:.9rem;line-height:1.35;max-width:70ch}
+.feedback[data-kind="idle"] .fb-text{color:var(--muted)}
+.feedback .btn{grid-column:2;grid-row:1 / span 2}
+.feedback[data-kind="idle"] .btn{visibility:hidden}
+
+/* Clue guide */
+.guide{display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;min-height:0;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 12px 12px 14px}
+.guide-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.guide h2{margin:0;font-size:1.05rem}
+#closeGuide{display:none}
+.guide-list{list-style:none;margin:0;padding:0;display:grid;grid-auto-rows:minmax(0,auto);gap:5px;align-content:start;overflow:auto;min-height:0}
+.g-item{--cat:var(--accent);display:grid;grid-template-columns:66px minmax(0,1fr);gap:8px;align-items:center;padding:5px 8px 5px 2px;border-radius:10px;background:var(--paper);border-left:6px solid var(--cat)}
+.g-word{font-size:1.2rem;line-height:1.15;text-align:center;overflow-wrap:anywhere;font-weight:400}
+.g-item h3{margin:0;font-size:.88rem;line-height:1.25}
+.g-item p{margin:1px 0 0;font-size:.78rem;color:var(--muted);line-height:1.3}
+body.hard .guide, body.results-view .guide{display:none}
+body.results-view .layout{grid-template-columns:minmax(0,1fr)}
+.scrim{display:none}
+
+/* Results */
+.results{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:10px;min-height:0;background:var(--card);border:2px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--shadow);padding:14px 18px}
+.res-head{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap}
+.res-score{margin:0;display:grid;place-items:center;align-content:center;width:84px;height:84px;border-radius:50%;background:var(--accent);color:var(--accent-ink);text-align:center;flex:none}
+.res-score b{font-family:var(--font-display);font-size:2rem;font-weight:400;line-height:1;font-variant-numeric:tabular-nums}
+.res-score span{font-size:.72rem}
+.res-words{flex:1;min-width:200px}
+.res-words h2{margin:0;font-family:var(--font-display);font-weight:400;font-size:clamp(1.15rem,2.4vw,1.5rem);line-height:1.1}
+.res-words p{margin:3px 0 0;color:var(--muted);font-size:.9rem}
+.res-actions{display:flex;flex-wrap:wrap;gap:8px}
+.results h3{margin:0;font-size:.95rem}
+.review{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:6px;align-content:start;overflow:auto;min-height:0}
+.r-card{display:grid;gap:0;padding:4px 8px;border-radius:10px;background:var(--paper);border-left:6px solid var(--good)}
+.r-card.no{border-left-color:var(--bad)}
+.r-font{font-size:1rem;line-height:1.25;overflow-wrap:anywhere;font-weight:400}
+.r-meta{font-size:.72rem;line-height:1.3;color:var(--muted)}
+.r-meta b{font-weight:500}
+.r-card.ok .r-meta b{color:var(--good)}
+.r-card.no .r-meta b{color:var(--bad)}
+.note{margin:0;color:var(--muted);font-size:.82rem}
+/* Short or narrow screens: slimmer case file so it still fits */
+@media (max-height:620px), (max-width:560px){
+  .r-meta, .note{display:none}
+  .r-card{padding:3px 8px}
+  .review{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .r-font{font-size:.95rem}
+  .res-score{width:68px;height:68px}
+  .res-score b{font-size:1.6rem}
+  .res-score span{font-size:.66rem}
+  .results{gap:8px;padding:12px 14px}
+}
+
+/* Narrow screens: guide becomes a pop-over opened from the header */
+@media (max-width:880px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  #clueBtn{display:inline-flex}
+  body.hard #clueBtn, body.results-view #clueBtn{display:none}
+  .guide{display:none;position:fixed;top:12px;right:12px;bottom:12px;left:12px;max-width:400px;margin-left:auto;z-index:21;box-shadow:0 12px 40px rgba(25,28,58,.3)}
+  body.guide-open .guide{display:grid}
+  body.guide-open .scrim{display:block;position:fixed;inset:0;z-index:20;background:rgba(25,28,58,.35)}
+  #closeGuide{display:inline-flex}
+}
+@media (max-width:560px){
+  .app{padding:10px 12px 12px;gap:10px}
+  .lbl, .dots{display:none}
+  .status{justify-content:space-between}
+  .answers{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .ans{flex-direction:column;justify-content:center;gap:1px;min-height:50px;padding:4px;font-size:.78rem;text-align:center;border-left-width:2px;border-top:5px solid var(--cat)}
+  .ans-ag{font-size:1.15rem;width:auto}
+  .ans-key{display:none}
+  .specimen{padding:8px 14px 10px}
+  .canva-hint{display:none}
+  .fb-text{font-size:.84rem}
+  .feedback{padding:8px 10px;gap:2px 10px}
+  .feedback .btn{padding:8px 12px}
+  .controls{gap:6px 10px}
+  .btn{padding:6px 10px;font-size:.88rem}
+}
+
+@media (prefers-reduced-motion: reduce){
+  *{transition:none !important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="20" cy="20" r="14" fill="none" stroke="currentColor" stroke-width="4.5"/>
+        <path d="M30.5 30.5 L43 43" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+        <text x="20" y="25.5" text-anchor="middle" font-family="'PT Serif', Georgia, serif" font-size="15" font-weight="700" fill="currentColor">Aa</text>
+      </svg>
+      <div>
+        <h1>Font Detective</h1>
+        <p class="tag">Is it serif, sans serif, script, handwritten, display or monospace?</p>
+      </div>
+    </div>
+    <div class="controls">
+      <label class="field" for="len"><span class="lbl">Questions</span>
+        <select id="len" aria-label="Number of questions">
+          <option value="1">6</option>
+          <option value="2" selected>12</option>
+          <option value="3">18</option>
+        </select>
+      </label>
+      <label class="switch" for="hard"><input type="checkbox" id="hard"> <span>Hard<span class="lbl"> mode</span></span></label>
+      <button type="button" id="clueBtn" class="btn ghost" aria-controls="guide">Clues</button>
+      <button type="button" id="restart" class="btn ghost">New quiz</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="play" aria-label="Quiz">
+      <div class="status">
+        <p id="counter">Font 1 of 12</p>
+        <ol class="dots" id="dots" aria-hidden="true"></ol>
+        <p class="score" id="score">Score 0</p>
+      </div>
+
+      <div id="quiz">
+        <article class="specimen is-loading" id="specimen" aria-labelledby="qtitle">
+          <div class="spec-head">
+            <h2 id="qtitle">What kind of font is this?</h2>
+            <span class="chip" id="catChip" hidden></span>
+            <span class="canva-hint" id="canvaHint" hidden>Search this name in Canva&rsquo;s font menu</span>
+          </div>
+          <div class="spec-body" id="specBody">
+            <div class="spec-inner">
+              <p class="glyphs">Rr Aa Gg</p>
+              <p class="phrase" id="phrase">Field trip on Friday!</p>
+              <p class="alpha">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789</p>
+              <div class="width" aria-label="Width check: eight letter i's above eight letter W's">
+                <span class="wlabel">Width check</span>
+                <span>iiiiiiii</span>
+                <span>WWWWWWWW</span>
+              </div>
+            </div>
+          </div>
+          <div class="loading" id="loading">
+            <p id="loadingText">Loading the mystery font…</p>
+            <button type="button" class="btn ghost" id="retry" hidden>Try again</button>
+          </div>
+        </article>
+
+        <div class="answers is-waiting" id="answers" role="group" aria-label="Font categories"></div>
+
+        <div class="feedback" id="feedback" data-kind="idle" aria-live="polite">
+          <p class="fb-title" id="fbTitle">Look closely, detective.</p>
+          <p class="fb-text" id="fbText">Check the ends of the letters, whether they join, and the width check. Then pick an answer (keys 1&ndash;6 work too).</p>
+          <button type="button" class="btn primary" id="next">Next font</button>
+        </div>
+      </div>
+
+      <div id="results" class="results" hidden>
+        <div class="res-head">
+          <p class="res-score"><b id="resNum">0</b><span id="resOf">out of 12</span></p>
+          <div class="res-words">
+            <h2 id="resTitle" tabindex="-1">Type Detective</h2>
+            <p id="resMsg"></p>
+          </div>
+          <div class="res-actions">
+            <button type="button" class="btn primary" id="again">Play again</button>
+            <button type="button" class="btn ghost" id="tryHard">Play in Hard mode</button>
+          </div>
+        </div>
+        <h3>Your case file</h3>
+        <ol class="review" id="review"></ol>
+        <p class="note">Every font here is in Canva. Type its name into Canva&rsquo;s font search to use it in your own designs.</p>
+      </div>
+    </section>
+
+    <div class="scrim" id="scrim"></div>
+    <aside class="guide" id="guide" aria-labelledby="guideTitle">
+      <div class="guide-head">
+        <h2 id="guideTitle">Clue guide</h2>
+        <button type="button" class="btn ghost" id="closeGuide">Close</button>
+      </div>
+      <ul class="guide-list" id="guideList"></ul>
+    </aside>
+  </main>
+
+  <p class="banner" id="banner" role="alert" hidden>The quiz fonts couldn&rsquo;t load. This page needs an internet connection to show them. Reload the page to try again.</p>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const CATS = [
+    { id:'serif',   name:'Serif',       color:'var(--c-serif)',   font:'PT Serif',      word:'Book',
+      clue:'Little feet (serifs) on the ends of letters.' },
+    { id:'sans',    name:'Sans Serif',  color:'var(--c-sans)',    font:'Poppins',       word:'Clean',
+      clue:'No feet. Smooth, plain ends.' },
+    { id:'script',  name:'Script',      color:'var(--c-script)',  font:'Satisfy',       word:'Fancy',
+      clue:'Fancy cursive. Letters loop and join.' },
+    { id:'hand',    name:'Handwritten', color:'var(--c-hand)',    font:'Coming Soon',   word:'Notes',
+      clue:'Pen or marker writing. Letters stay apart.' },
+    { id:'display', name:'Display',     color:'var(--c-display)', font:'Bungee Shade',  word:'POW',
+      clue:'Wears a costume: shadow, outline, dots, comic.' },
+    { id:'mono',    name:'Monospace',   color:'var(--c-mono)',    font:'Courier Prime', word:'Code',
+      clue:'Every letter is the same width. Check first!' },
+  ];
+  const CAT = Object.fromEntries(CATS.map(c => [c.id, c]));
+
+  const FONTS = [
+    // Serif
+    { f:'Libre Baskerville', c:'serif', t:'Look at the bottom of R and the top of b. Those tiny feet are serifs. This is a classic book font.' },
+    { f:'Lora', c:'serif', t:'Small, curved serifs finish off each stroke. It feels friendly, but those feet make it a serif.' },
+    { f:'Merriweather', c:'serif', t:'Sturdy little serifs on every letter. It was designed to be easy to read on screens.' },
+    { f:'Cinzel', c:'serif', t:'Capital letters with sharp serifs, like words carved into an old Roman building.' },
+    { f:'Cormorant Garamond', c:'serif', t:'Thin, elegant serifs. It looks fancy, but the letters don’t join up, so it’s serif, not script.' },
+    { f:'Roboto Slab', c:'serif', t:'Those flat, blocky feet are called slab serifs. Slabs are still serifs!' },
+    { f:'Arvo', c:'serif', t:'Thick, square feet on the letters. Chunky slab serifs still count as serifs.' },
+    // Sans serif
+    { f:'Montserrat', c:'sans', t:'Clean ends with no feet at all. Wide, round letters like a city street sign.' },
+    { f:'Open Sans', c:'sans', t:'No serifs, just simple strokes. You see this one on tons of websites and apps.' },
+    { f:'Raleway', c:'sans', t:'Sleek and thin with no feet. Stylish, but plain enough for a paragraph, so it’s sans serif.' },
+    { f:'Oswald', c:'sans', t:'Tall and narrow, but check the ends: no feet. Skinny letters can still be sans serif.' },
+    { f:'Quicksand', c:'sans', t:'Soft, rounded ends and no serifs. Friendly and still sans serif.' },
+    { f:'Josefin Sans', c:'sans', t:'Built from circles and straight lines, with no feet on any letter.' },
+    { f:'Archivo Black', c:'sans', t:'Super bold, but no feet and no costume. A heavy sans serif is still sans serif.' },
+    { f:'Varela Round', c:'sans', t:'Rounded corners and no serifs. Smooth and easy to read.' },
+    // Script
+    { f:'Great Vibes', c:'script', t:'Fancy loops and swirls, and the letters hold hands. Classic script.' },
+    { f:'Pinyon Script', c:'script', t:'Slanted and elegant, like old-fashioned pen-and-ink writing. The letters connect.' },
+    { f:'Parisienne', c:'script', t:'Slanted cursive where each letter links to the next. Script.' },
+    { f:'Dancing Script', c:'script', t:'Bouncy cursive where the letters connect. Script fonts look like fancy cursive.' },
+    { f:'Pacifico', c:'script', t:'Thick, connected letters, like a surf shop sign painted with a brush. Still script.' },
+    { f:'Sacramento', c:'script', t:'One thin, flowing line that joins letter to letter, like neon cursive.' },
+    { f:'Yellowtail', c:'script', t:'Retro cursive with joined letters, like an old diner sign.' },
+    // Handwritten
+    { f:'Permanent Marker', c:'hand', t:'Looks like someone wrote it with a marker. The letters don’t join, so it’s handwritten, not script.' },
+    { f:'Caveat', c:'hand', t:'Quick, casual pen writing, like notes in the margin of your notebook.' },
+    { f:'Amatic SC', c:'hand', t:'Tall, skinny capitals drawn by hand, like a chalkboard menu.' },
+    { f:'Architects Daughter', c:'hand', t:'Neat hand printing, like the labels on a blueprint.' },
+    { f:'Gloria Hallelujah', c:'hand', t:'Bubbly, messy printing with letters that stay separate. Real handwriting style.' },
+    { f:'Gochi Hand', c:'hand', t:'Chunky marker printing with a little wobble, like a real person wrote it.' },
+    { f:'Kalam', c:'hand', t:'Natural pen handwriting, a little slanted, with letters that mostly stay apart.' },
+    // Display
+    { f:'Fascinate Inline', c:'display', t:'A line runs inside each fancy letter. All dressed up for a poster.' },
+    { f:'Londrina Shadow', c:'display', t:'Hand-drawn letters with a shadow. The shadow is its costume, so it’s display.' },
+    { f:'Luckiest Guy', c:'display', t:'Bouncy, super bold comic letters. Made for titles, not paragraphs.' },
+    { f:'Bangers', c:'display', t:'Loud comic-book style, like POW and BAM. Display fonts shout.' },
+    { f:'Black Ops One', c:'display', t:'Stencil-style letters, like paint sprayed on a crate. A costume font, so display.' },
+    { f:'Cabin Sketch', c:'display', t:'Letters that look sketched in pencil, scribbles and all. Perfect for a title.' },
+    { f:'Raleway Dots', c:'display', t:'Every letter is built from dots. Fun on a poster, hard to read in a paragraph.' },
+    { f:'Bungee Outline', c:'display', t:'Only the outline of each letter is drawn. That’s a display trick.' },
+    // Monospace
+    { f:'Space Mono', c:'mono', t:'Every letter is the same width. In the width check, the i’s and W’s line up. Monospace!' },
+    { f:'Roboto Mono', c:'mono', t:'No serifs, but every letter gets the same space, like computer code. Monospace beats sans serif.' },
+    { f:'Anonymous Pro', c:'mono', t:'Made for programmers. Each letter fills the same-size box, so the i’s and W’s line up.' },
+    { f:'IBM Plex Mono', c:'mono', t:'Even the skinny i gets serifs to fill its space. Equal widths mean monospace.' },
+  ];
+
+  const PHRASES = [
+    'Field trip on Friday!', 'Science Fair Winners', 'Lost: one purple backpack', 'Pizza lunch at noon',
+    'Welcome to Room 6', 'Bake sale today', 'Robotics Club meets Tuesday', 'Save the bees',
+    'Ice cream social', 'Game night starts at 7', 'Library books due Monday', 'Go team go!',
+    'Talent show sign-ups', 'Book fair this week', 'Spirit week: pajama day', 'Recycle your bottles',
+    'Art show in the gym', 'Class pet: Mr. Waffles', 'Happy birthday, Maya!', 'Quiet, genius at work'
+  ];
+
+  const CHEERS = ['Nice detective work!', 'You cracked it!', 'Sharp eyes!', 'Case closed!', 'Correct!', 'Nailed it!'];
+
+  // picked|correct pairs that get "So close!" instead of "Not quite."
+  const CLOSE = new Set(['script|hand','hand|script','serif|mono','mono|serif','sans|mono','mono|sans',
+                         'display|sans','sans|display','display|hand','hand|display']);
+
+  const IDLE_TITLE = 'Look closely, detective.';
+  const IDLE_TEXT = 'Check the ends of the letters, whether they join, and the width check. Then pick an answer (keys 1–6 work too).';
+
+  const $ = id => document.getElementById(id);
+  const specEl = $('specimen'), specBody = $('specBody'), answersEl = $('answers'), feedbackEl = $('feedback');
+
+  const shuffle = arr => {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  };
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const quote = f => `"${f}"`;
+
+  /* ---------- Font loading ---------- */
+  const sheetsReady = Promise.all(Array.from(document.querySelectorAll('link.qf')).map(link =>
+    new Promise(resolve => {
+      if (link.sheet) { resolve(true); return; }
+      link.addEventListener('load', () => resolve(true), { once:true });
+      link.addEventListener('error', () => resolve(false), { once:true });
+      setTimeout(() => resolve(!!link.sheet), 10000);
+    })
+  )).then(list => list.some(Boolean));
+
+  const fontCache = new Map();
+  function ensureFont(family) {
+    if (fontCache.has(family)) return fontCache.get(family);
+    const p = sheetsReady.then(() => Promise.race([
+      document.fonts.load(`400 48px ${quote(family)}`, 'RrAaGg').then(faces => faces.length > 0),
+      new Promise(r => setTimeout(() => r(false), 8000))
+    ])).catch(() => false);
+    fontCache.set(family, p);
+    p.then(ok => { if (!ok) fontCache.delete(family); });
+    return p;
+  }
+
+  /* ---------- Static UI ---------- */
+  CATS.forEach((c, idx) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ans';
+    b.dataset.cat = c.id;
+    b.disabled = true;
+    b.style.setProperty('--cat', c.color);
+    const key = document.createElement('span'); key.className = 'ans-key'; key.setAttribute('aria-hidden', 'true'); key.textContent = idx + 1;
+    const ag = document.createElement('span'); ag.className = 'ans-ag'; ag.setAttribute('aria-hidden', 'true'); ag.textContent = 'Ag'; ag.style.fontFamily = `${quote(c.font)}, var(--font-body)`;
+    const nm = document.createElement('span'); nm.className = 'ans-name'; nm.textContent = c.name;
+    b.append(key, ag, nm);
+    b.addEventListener('click', () => choose(c.id));
+    answersEl.appendChild(b);
+
+    const li = document.createElement('li');
+    li.className = 'g-item';
+    li.style.setProperty('--cat', c.color);
+    const w = document.createElement('span'); w.className = 'g-word'; w.textContent = c.word; w.style.fontFamily = `${quote(c.font)}, var(--font-body)`; w.setAttribute('aria-hidden', 'true');
+    const txt = document.createElement('div');
+    const h = document.createElement('h3'); h.textContent = c.name;
+    const p = document.createElement('p'); p.textContent = c.clue;
+    txt.append(h, p);
+    li.append(w, txt);
+    $('guideList').appendChild(li);
+  });
+
+  /* ---------- Quiz state ---------- */
+  const state = { perCat:2, qs:[], i:0, score:0, results:[], locked:true, token:0, focusFirst:false };
+
+  function buildQuiz(perCat) {
+    const picks = [];
+    CATS.forEach(c => picks.push(...shuffle(FONTS.filter(x => x.c === c.id)).slice(0, perCat)));
+    const hasRepeat = list => list.some((q, i) => i > 0 && list[i - 1].c === q.c);
+    let qs = shuffle(picks);
+    for (let tries = 0; tries < 60 && hasRepeat(qs); tries++) qs = shuffle(picks);
+    const ph = shuffle(PHRASES);
+    return qs.map((q, i) => ({ ...q, phrase: ph[i % ph.length] }));
+  }
+
+  function newQuiz() {
+    state.qs = buildQuiz(state.perCat);
+    state.i = 0; state.score = 0; state.results = [];
+    $('results').hidden = true;
+    $('quiz').hidden = false;
+    document.body.classList.remove('results-view');
+    $('dots').innerHTML = state.qs.map(() => '<li></li>').join('');
+    updateStatus();
+    showQuestion();
+  }
+
+  function updateStatus() {
+    const done = !$('results').hidden;
+    $('counter').textContent = done ? 'Quiz complete' : `Font ${state.i + 1} of ${state.qs.length}`;
+    $('score').textContent = `Score ${state.score}`;
+    Array.from($('dots').children).forEach((li, idx) => {
+      const r = state.results[idx];
+      li.className = r ? (r.right ? 'is-good' : 'is-bad') : (idx === state.i && !done ? 'is-current' : '');
+    });
+  }
+
+  function setAnswersEnabled(on) {
+    answersEl.classList.toggle('is-waiting', !on);
+    answersEl.querySelectorAll('.ans').forEach(b => {
+      b.disabled = !on;
+      b.classList.remove('is-correct', 'is-wrong', 'is-dim');
+    });
+  }
+
+  function setIdle() {
+    feedbackEl.dataset.kind = 'idle';
+    $('fbTitle').textContent = IDLE_TITLE;
+    $('fbText').textContent = IDLE_TEXT;
+  }
+
+  async function findWorkingFont(i) {
+    if (await ensureFont(state.qs[i].f)) return true;
+    const used = new Set(state.qs.map(q => q.f));
+    const spares = shuffle(FONTS.filter(x => x.c === state.qs[i].c && !used.has(x.f)));
+    for (const s of spares) {
+      if (await ensureFont(s.f)) { state.qs[i] = { ...s, phrase: state.qs[i].phrase }; return true; }
+    }
+    return false;
+  }
+
+  async function showQuestion() {
+    const token = ++state.token;
+    state.locked = true;
+    updateStatus();
+    setIdle();
+    $('qtitle').textContent = 'What kind of font is this?';
+    $('qtitle').classList.remove('solved');
+    $('catChip').hidden = true;
+    $('canvaHint').hidden = true;
+    $('loadingText').textContent = 'Loading the mystery font…';
+    $('retry').hidden = true;
+    specEl.classList.add('is-loading');
+    setAnswersEnabled(false);
+
+    const ok = await findWorkingFont(state.i);
+    if (token !== state.token) return;
+    if (!ok) {
+      $('loadingText').textContent = 'This font didn’t load. Check your internet connection, then try again.';
+      $('retry').hidden = false;
+      return;
+    }
+    const q = state.qs[state.i];
+    specBody.style.fontFamily = `${quote(q.f)}, var(--font-body)`;
+    $('phrase').textContent = q.phrase;
+    specEl.classList.remove('is-loading');
+    setAnswersEnabled(true);
+    state.locked = false;
+    if (state.focusFirst) {
+      state.focusFirst = false;
+      const first = answersEl.querySelector('.ans');
+      if (first) first.focus({ preventScroll:true });
+    }
+
+    const nxt = state.qs[state.i + 1];
+    if (nxt) ensureFont(nxt.f);
+  }
+
+  function choose(id) {
+    if (state.locked) return;
+    state.locked = true;
+    const q = state.qs[state.i];
+    const right = id === q.c;
+    if (right) state.score++;
+    state.results[state.i] = { q, picked:id, right };
+
+    answersEl.querySelectorAll('.ans').forEach(b => {
+      b.disabled = true;
+      if (b.dataset.cat === q.c) b.classList.add('is-correct');
+      else if (b.dataset.cat === id) b.classList.add('is-wrong');
+      else b.classList.add('is-dim');
+    });
+
+    const kind = right ? 'good' : (CLOSE.has(`${id}|${q.c}`) ? 'close' : 'bad');
+    const name = CAT[q.c].name;
+    feedbackEl.dataset.kind = kind;
+    $('fbTitle').textContent = right ? `${pick(CHEERS)} It’s ${name}.`
+      : kind === 'close' ? `So close! This one is ${name}, not ${CAT[id].name}.`
+      : `Not quite. This one is ${name}, not ${CAT[id].name}.`;
+    $('fbText').textContent = q.t;
+
+    $('qtitle').textContent = q.f;
+    $('qtitle').classList.add('solved');
+    const chip = $('catChip');
+    chip.textContent = name;
+    chip.style.setProperty('--cat', CAT[q.c].color);
+    chip.hidden = false;
+    $('canvaHint').hidden = false;
+
+    $('next').textContent = state.i === state.qs.length - 1 ? 'See my results' : 'Next font';
+    updateStatus();
+    $('next').focus({ preventScroll:true });
+  }
+
+  function next() {
+    if (feedbackEl.dataset.kind === 'idle') return;
+    if (state.i < state.qs.length - 1) {
+      state.i++;
+      state.focusFirst = true;
+      showQuestion();
+    } else {
+      showResults();
+    }
+  }
+
+  function rankFor(score, total) {
+    const pct = score / total;
+    if (pct === 1) return ['Master Font Detective', 'Perfect score. You can spot every kind of font!'];
+    if (pct >= 0.75) return ['Type Detective', 'Sharp eyes! Check your case file to see which fonts tried to fool you.'];
+    if (pct >= 0.5) return ['Detective in Training', 'Good start. Read the clue guide, then try a new set of fonts.'];
+    return ['Font Rookie', 'Every detective starts somewhere. Study the clue guide and try again.'];
+  }
+
+  function showResults() {
+    state.token++;
+    $('quiz').hidden = true;
+    $('results').hidden = false;
+    document.body.classList.add('results-view');
+    document.body.classList.remove('guide-open');
+    const n = state.qs.length;
+    $('resNum').textContent = state.score;
+    $('resOf').textContent = `out of ${n}`;
+    const [title, msg] = rankFor(state.score, n);
+    $('resTitle').textContent = title;
+    $('resMsg').textContent = msg;
+    $('tryHard').hidden = document.body.classList.contains('hard');
+
+    const list = $('review');
+    list.textContent = '';
+    state.results.forEach(r => {
+      const li = document.createElement('li');
+      li.className = 'r-card ' + (r.right ? 'ok' : 'no');
+      const f = document.createElement('span'); f.className = 'r-font'; f.textContent = r.q.f; f.style.fontFamily = `${quote(r.q.f)}, var(--font-body)`;
+      const meta = document.createElement('span'); meta.className = 'r-meta';
+      const b = document.createElement('b');
+      if (r.right) { b.textContent = '✓'; meta.append(b, ` ${CAT[r.q.c].name}`); }
+      else { b.textContent = '✗'; meta.append(b, ` ${CAT[r.q.c].name} (you said ${CAT[r.picked].name})`); }
+      li.append(f, meta);
+      list.appendChild(li);
+    });
+    updateStatus();
+    $('resTitle').focus({ preventScroll:true });
+  }
+
+  /* ---------- Clue guide pop-over (narrow screens) ---------- */
+  const openGuide = () => { document.body.classList.add('guide-open'); $('closeGuide').focus({ preventScroll:true }); };
+  const closeGuide = () => {
+    if (!document.body.classList.contains('guide-open')) return;
+    document.body.classList.remove('guide-open');
+    $('clueBtn').focus({ preventScroll:true });
+  };
+
+  /* ---------- Controls ---------- */
+  $('next').addEventListener('click', next);
+  $('retry').addEventListener('click', showQuestion);
+  $('restart').addEventListener('click', newQuiz);
+  $('again').addEventListener('click', newQuiz);
+  $('tryHard').addEventListener('click', () => { $('hard').checked = true; document.body.classList.add('hard'); newQuiz(); });
+  $('len').addEventListener('change', e => { state.perCat = parseInt(e.target.value, 10) || 2; newQuiz(); });
+  $('hard').addEventListener('change', e => {
+    document.body.classList.toggle('hard', e.target.checked);
+    document.body.classList.remove('guide-open');
+  });
+  $('clueBtn').addEventListener('click', openGuide);
+  $('closeGuide').addEventListener('click', closeGuide);
+  $('scrim').addEventListener('click', closeGuide);
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeGuide(); return; }
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'SELECT' || tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if ($('quiz').hidden || document.body.classList.contains('guide-open')) return;
+    const n = parseInt(e.key, 10);
+    if (n >= 1 && n <= CATS.length && !state.locked) { e.preventDefault(); choose(CATS[n - 1].id); return; }
+    if ((e.key === 'Enter' || e.key === 'ArrowRight') && feedbackEl.dataset.kind !== 'idle' && tag !== 'BUTTON') { e.preventDefault(); next(); }
+  });
+
+  sheetsReady.then(ok => {
+    if (!ok) $('banner').hidden = false;
+    CATS.forEach(c => ensureFont(c.font));
+  });
+
+  newQuiz();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My 3D Printing Workbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  /* Layout: a sticky section bar over one white worksheet sheet per section, paged like the printed workbook. One light theme on purpose: it is paper. */
+  --desk:#e7e9ee;
+  --paper:#ffffff;
+  --ink:#17181c;
+  --muted:#5d616b;
+  --accent:#ff5b14;
+  --accent-ink:#b23a05;
+  --accent-soft:#fff0e7;
+  --good:#11804a;
+  --good-soft:#e2f4e9;
+  --bad:#c92e2e;
+  --bad-soft:#fde9e9;
+  --font-display:"Fredoka", ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
+  --font-body:"Andika", "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--desk);color:var(--ink);font-family:var(--font-body);font-size:17px;line-height:1.5}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+svg{display:block}
+[hidden]{display:none !important}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:#fff;padding:8px 12px;border-radius:8px;z-index:50;text-decoration:none}
+.skip:focus{left:8px}
+.ico{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ico-check{fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:18px;padding:10px 20px;background:var(--paper);border-bottom:2px solid var(--ink)}
+.brand{display:flex;flex-direction:column;text-decoration:none;line-height:1;flex:none}
+.brand-eyebrow{font-family:var(--font-display);font-weight:600;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase}
+.brand-title{font-family:var(--font-display);font-weight:700;font-size:23px;color:#fff;-webkit-text-stroke:1.3px var(--ink);text-shadow:2px 2px 0 var(--accent)}
+.nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+.nav::-webkit-scrollbar{display:none}
+.nav-item{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border:2px solid transparent;border-radius:999px;text-decoration:none;white-space:nowrap;font-family:var(--font-display);font-weight:500;font-size:15px}
+.nav-item:hover{background:#f2f3f6}
+.nav-item[aria-current="page"]{border-color:var(--ink);background:var(--accent-soft)}
+.nav-n{width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-weight:600;font-size:14px;background:#fff;flex:none}
+.nav-n .ico-check{display:none;width:16px;height:16px}
+.nav-item.is-started .nav-n{border-color:var(--accent);color:var(--accent-ink)}
+.nav-item.is-done .nav-n{background:var(--good);border-color:var(--good);color:#fff}
+.nav-item.is-done .nav-n .n{display:none}
+.nav-item.is-done .nav-n .ico-check{display:block}
+@media (max-width:1180px){.nav-label{display:none}.nav-item{padding:4px}}
+@media (max-width:480px){.brand{display:none}.nav{margin:0 auto}}
+
+/* ---------- sheet ---------- */
+main{max-width:1100px;margin:24px auto 0;padding:0 16px}
+.sheet{background:var(--paper);border:1.5px solid #d5d8de;border-radius:22px;padding:clamp(18px,3.6vw,40px);box-shadow:0 18px 40px -24px rgba(23,24,28,.35);display:flex;flex-direction:column;gap:22px}
+.sec-head{display:flex;align-items:center;gap:12px}
+.sec-num{width:36px;height:36px;border-radius:50%;border:2.5px solid var(--ink);display:grid;place-items:center;font-family:var(--font-display);font-weight:600;font-size:18px;flex:none;background:#fff}
+.sec-head h2{font-size:clamp(1.4rem,3.4vw,2.05rem);font-weight:700}
+.sec-rule{flex:1;min-width:16px;border-top:2.5px dotted #b8bcc5}
+.sec-icon{width:28px;height:28px;flex:none}
+.sec-intro{max-width:70ch;color:#2f3138}
+.label-caps{font-family:var(--font-display);font-weight:600;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase}
+.card{border:2px solid var(--ink);border-radius:18px;background:var(--paper);padding:18px}
+
+/* ---------- buttons & messages ---------- */
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 18px;border:2px solid var(--ink);border-radius:999px;background:var(--paper);font-family:var(--font-display);font-weight:500;font-size:16px;text-decoration:none;line-height:1.1;transition:background-color .15s}
+.btn:hover{background:#f2f3f6}
+.btn-primary{background:var(--ink);color:#fff}
+.btn-primary:hover{background:#30323a}
+.btn-quiet{border-color:transparent;background:transparent;text-decoration:underline;text-underline-offset:3px;color:var(--muted)}
+.btn-quiet:hover{background:#f2f3f6;color:var(--ink)}
+.btn-danger{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn-danger:hover{background:#a82424}
+.status{border-radius:12px;padding:10px 14px;font-weight:700;max-width:70ch}
+.status:empty{display:none}
+.status.good{background:var(--good-soft);color:var(--good)}
+.status.bad{background:var(--bad-soft);color:var(--bad)}
+.status.info{background:#eef0f4;color:#2f3138}
+
+/* ---------- cover ---------- */
+.cover{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:center}
+.eyebrow{font-family:var(--font-display);font-weight:600;letter-spacing:.16em;text-transform:uppercase;font-size:15px}
+.title-outline{font-size:clamp(3.1rem,10vw,6.2rem);font-weight:700;color:#fff;-webkit-text-stroke:3px var(--ink);text-shadow:5px 5px 0 var(--accent);line-height:1;margin:4px 0 22px}
+.who{display:grid;grid-template-columns:1.5fr 1fr;gap:14px 26px;max-width:580px}
+.line-field{display:flex;align-items:flex-end;gap:8px;font-weight:700}
+.line-field input{flex:1;min-width:0;border:0;border-bottom:2px solid var(--ink);padding:2px 4px;background:transparent;font-family:var(--font-display);font-size:19px;border-radius:0}
+.line-field input:focus{outline:none;border-bottom-color:var(--accent);background:var(--accent-soft)}
+.cover-art{justify-self:center;width:min(230px,100%)}
+.cover-art svg{width:100%;height:auto}
+.toc-head{font-size:1.25rem}
+.toc{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.toc-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border:2px solid #d5d8de;border-radius:14px;text-decoration:none;min-height:76px;height:100%}
+.toc-item:hover{border-color:var(--ink)}
+.toc-title{font-family:var(--font-display);font-weight:600;font-size:17px;display:block;line-height:1.2}
+.toc-blurb{color:var(--muted);font-size:14.5px;display:block;line-height:1.35;margin-top:2px}
+.pill{font-family:var(--font-display);font-weight:500;font-size:13px;padding:4px 10px;border-radius:12px;white-space:nowrap;text-align:center;line-height:1.25}
+.pill small{display:block;font-size:11.5px;opacity:.85}
+.pill.new{background:#eef0f4;color:var(--muted)}
+.pill.started{background:var(--accent-soft);color:var(--accent-ink)}
+.pill.done{background:var(--good-soft);color:var(--good)}
+.cover-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.save-note{color:var(--muted);font-size:14.5px}
+@media (max-width:760px){.cover{grid-template-columns:1fr}.cover-art{display:none}.toc{grid-template-columns:1fr}.who{grid-template-columns:1fr}}
+
+/* ---------- 1 crossword ---------- */
+.cw-layout{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px 44px;align-items:start}
+.cw-grid{--cw:clamp(27px,8.4vw,48px);display:grid;grid-template-columns:repeat(9,var(--cw));grid-template-rows:repeat(9,var(--cw));padding:2px;width:max-content}
+.cw-cell{position:relative;background:#fff;box-shadow:0 0 0 1px var(--ink),inset 0 0 0 1px var(--ink)}
+.cw-cell.in-word{background:var(--accent-soft)}
+.cw-cell.is-active{background:#ffd3bc}
+.cw-cell.ok{background:var(--good-soft)}
+.cw-cell.bad{background:var(--bad-soft)}
+.cw-num{position:absolute;top:1px;left:4px;font-size:calc(var(--cw) * .25);font-weight:700;line-height:1.1;pointer-events:none}
+.cw-cell input{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;background:transparent;text-align:center;text-transform:uppercase;font-family:var(--font-display);font-weight:600;font-size:calc(var(--cw) * .52);padding:calc(var(--cw) * .12) 0 0;caret-color:var(--accent);outline:none}
+.cw-cell.ok input{color:var(--good)}
+.cw-cell.bad input{color:var(--bad)}
+.clues{display:grid;gap:4px;align-content:start}
+.clue-head{font-size:1.1rem;font-weight:700;margin:6px 0 2px}
+.cw-bank{border:2px dashed #b4b8c1;border-radius:14px;padding:10px 14px 12px;margin-bottom:6px}
+.cw-bank .clue-head{margin:0 0 8px}
+.cw-bank-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.cw-bank-list li{font-family:var(--font-display);font-weight:600;font-size:15px;letter-spacing:.06em;padding:3px 12px;border:2px solid var(--ink);border-radius:999px;background:#fff}
+.cw-bank-list li.is-used{opacity:.38;text-decoration:line-through;text-decoration-thickness:2px}
+.clue-list{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.clue{display:flex;gap:8px;width:100%;text-align:left;border:0;background:none;padding:7px 10px;border-radius:10px;line-height:1.35}
+.clue:hover{background:#f2f3f6}
+.clue.is-active{background:var(--accent-soft)}
+.clue b{font-family:var(--font-display);min-width:1.3em}
+.clue .len{display:block;color:var(--muted);font-size:14px}
+@media (max-width:760px){.cw-layout{grid-template-columns:1fr}}
+
+/* ---------- 2 word search ---------- */
+.ws-layout{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px 44px;align-items:start}
+.ws-wrap{--ws:clamp(29px,9vw,58px);position:relative;border:2px solid var(--ink);border-radius:14px;padding:6px;width:max-content}
+.ws-svg{position:absolute;left:6px;top:6px;width:calc(var(--ws) * 8);height:calc(var(--ws) * 6);pointer-events:none}
+.ws-grid{position:relative;display:grid;grid-template-columns:repeat(8,var(--ws));grid-template-rows:repeat(6,var(--ws));touch-action:none;user-select:none;-webkit-user-select:none}
+.ws-cell{border:0;background:transparent;font-family:var(--font-display);font-weight:500;font-size:calc(var(--ws) * .5);padding:0;border-radius:50%;touch-action:none;-webkit-tap-highlight-color:transparent}
+.ws-cell:hover{background:rgba(23,24,28,.05)}
+.ws-words{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,max-content);gap:8px 30px}
+.ws-word{display:flex;align-items:center;gap:9px;font-size:18px}
+.ws-box{width:21px;height:21px;border:2px solid var(--ink);border-radius:5px;display:grid;place-items:center;color:#fff;flex:none}
+.ws-box .ico-check{width:14px;height:14px;visibility:hidden}
+.ws-word.is-found .ws-box{background:var(--hl);border-color:var(--hl)}
+.ws-word.is-found .ws-box .ico-check{visibility:visible}
+.ws-word.is-found .ws-text{text-decoration:line-through;text-decoration-thickness:2px;color:var(--muted)}
+.ws-count{font-family:var(--font-display);font-weight:600;margin:14px 0 6px}
+@media (max-width:760px){.ws-layout{grid-template-columns:1fr}}
+
+/* ---------- drawing pads & toolbars ---------- */
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 10px;border:1.5px solid #d5d8de;border-radius:14px;background:#f6f7f9}
+.tb-label{font-family:var(--font-display);font-weight:600;font-size:14px;margin:0 2px 0 4px}
+.tb-sep{width:1.5px;height:26px;background:#d2d5db;margin:0 4px}
+.tb-spacer{flex:1}
+.tool-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border:2px solid transparent;border-radius:10px;background:transparent;font-family:var(--font-display);font-weight:500;font-size:15px}
+.tool-btn:hover{background:#fff}
+.tool-btn[aria-pressed="true"]{background:#fff;border-color:var(--ink)}
+.tool-btn svg{width:18px;height:18px}
+.size-btn{min-width:40px;justify-content:center;padding:6px}
+.size-dot{display:block;border-radius:50%;background:currentColor}
+.swatch{width:34px;height:34px;border-radius:50%;border:3px solid #fff;background:var(--sw);box-shadow:0 0 0 1.5px #c2c6ce;padding:0;flex:none}
+.swatch[aria-pressed="true"]{box-shadow:0 0 0 2.5px var(--ink)}
+.pad-block{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pad-head{display:flex;align-items:center;gap:6px;min-height:34px}
+.pad-head .label-caps{margin-right:auto}
+.mini-btn{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:4px 10px;border:1.5px solid #cdd0d7;border-radius:9px;background:#fff;font-size:14px;font-family:var(--font-display);font-weight:500}
+.mini-btn:hover{border-color:var(--ink)}
+.mini-btn svg{width:16px;height:16px}
+.pad{position:relative;aspect-ratio:4/3;border:1.5px solid #c2c6ce;border-radius:14px;overflow:hidden;background-color:#fff;background-image:radial-gradient(circle,#bcc0c8 1.25px,transparent 1.7px);background-size:20px 20px;background-position:10px 10px;touch-action:none}
+.pad .guide{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pad-canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
+[data-tool="eraser"] .pad-canvas{cursor:cell}
+.shp{fill:none;stroke:var(--c);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.shp.is-dot{fill:var(--c);stroke:none}
+.s-old{--c:#b5b9c2;stroke-width:1.6px}
+.s-new{--c:var(--ink);stroke-width:2.6px}
+.s-icon{--c:var(--ink);stroke-width:1.5px}
+.s-guide{--c:#8b909a;stroke-width:2.2px;stroke-dasharray:7 6}
+.shp.is-dash{stroke-dasharray:3 4;stroke-width:1.5px}
+.guide .hl .s-guide{--c:var(--accent);stroke-width:3.2px}
+
+/* ---------- 3 shapes ---------- */
+.shape-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.shape-tab{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 8px;border:2px solid #d0d3d9;border-radius:12px;background:#fff;font-family:var(--font-display);font-weight:500;font-size:15px;min-height:44px}
+.shape-tab:hover{border-color:var(--ink)}
+.shape-tab[aria-pressed="true"]{border-color:var(--ink);background:var(--accent-soft)}
+.shape-tab .icon{width:34px;height:26px}
+.tab-tick{width:18px;height:18px;border-radius:50%;background:var(--good);color:#fff;display:none;place-items:center}
+.tab-tick .ico-check{width:12px;height:12px}
+.shape-tab.is-done .tab-tick{display:grid}
+.shape-card{display:grid;grid-template-columns:minmax(220px,290px) minmax(0,1fr);gap:20px 26px}
+.shape-name{font-size:1.55rem}
+.steps{list-style:none;margin:10px 0 16px;padding:0;display:grid;gap:4px}
+.step{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:0;background:none;padding:6px 8px;border-radius:10px;line-height:1.35}
+.step:hover,.step:focus-visible{background:var(--accent-soft)}
+.step-n{width:24px;height:24px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-family:var(--font-display);font-weight:600;font-size:13px;flex:none;margin-top:1px}
+.thumbs{display:flex;flex-wrap:wrap;gap:12px;padding:9px 0 0 9px}
+.thumb{position:relative;margin:0;width:76px;aspect-ratio:4/3;border:1.5px solid #d3d6dc;border-radius:10px;background-color:#fff;background-image:radial-gradient(circle,#ccd0d6 1px,transparent 1.4px);background-size:11px 11px}
+.thumb svg{width:100%;height:100%}
+.thumb-n{position:absolute;top:-9px;left:-9px;width:22px;height:22px;border-radius:50%;border:2px solid var(--ink);background:#fff;display:grid;place-items:center;font-family:var(--font-display);font-weight:600;font-size:12px}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start}
+.card-foot{grid-column:1/-1;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1.5px dashed #d0d3d9;padding-top:14px}
+@media (max-width:860px){.shape-card{grid-template-columns:1fr}}
+@media (max-width:560px){.pads{grid-template-columns:1fr}}
+
+/* ---------- 4 match ---------- */
+.match-layout{display:grid;grid-template-columns:minmax(0,720px);gap:28px 36px;align-items:start}
+.match-col{display:flex;flex-direction:column;gap:16px}
+.match-board{position:relative;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px clamp(30px,7vw,72px);align-items:center}
+.match-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}
+.match-svg line{stroke:var(--accent);stroke-width:3;stroke-linecap:round}
+.match-svg line.ok{stroke:var(--good)}
+.match-svg line.bad{stroke:var(--bad);stroke-dasharray:7 6}
+.term{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:132px;border:2px solid var(--ink);border-radius:10px;padding:7px 10px 7px 12px;background:#fff;font-family:var(--font-display);font-weight:600;font-size:16px;min-height:44px;text-align:left}
+.term:hover{background:#f6f7f9}
+.term.is-selected,.desc.is-selected{border-color:var(--accent);background:var(--accent-soft)}
+.term.ok{border-color:var(--good)}
+.term.bad{border-color:var(--bad)}
+.dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);background:#fff;flex:none}
+.is-linked .dot{background:var(--ink)}
+.desc{display:flex;align-items:center;gap:10px;border:2px solid transparent;border-radius:10px;padding:6px 8px;background:none;text-align:left;min-height:44px;line-height:1.3;font-size:16px}
+.desc:hover{background:#f2f3f6}
+.desc b{font-family:var(--font-display);font-weight:600}
+.label-box{border:2px dashed #b4b8c1;border-radius:18px;padding:clamp(12px,2.4vw,22px);display:flex;flex-direction:column;gap:14px;max-width:780px;width:100%}
+.bank{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--ink);border-radius:999px;padding:5px 14px;background:#fff;font-family:var(--font-display);font-weight:600;font-size:15px;min-height:40px;cursor:grab}
+.chip:hover{background:#f6f7f9}
+.chip.is-selected{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip:disabled{opacity:.32;text-decoration:line-through;cursor:default}
+.printer-wrap{position:relative;aspect-ratio:440/300;width:100%}
+.printer-wrap .printer-svg{position:absolute;inset:0;width:100%;height:100%}
+.leader{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-dasharray:1.5 4;stroke-linecap:round}
+.lead-dot{fill:var(--ink)}
+.blank{position:absolute;width:29%;transform:translateY(-50%);min-height:34px;border:0;border-bottom:2px solid var(--ink);border-radius:6px 6px 0 0;background:transparent;font-family:var(--font-display);font-weight:600;font-size:clamp(13px,2.4vw,16px);padding:2px 4px;text-align:center;line-height:1.15}
+.blank.left{left:0}
+.blank.right{right:0}
+.blank .ph{color:#a3a7b0;font-weight:500}
+.label-box.placing .blank{background:var(--accent-soft)}
+.blank.drop{background:#ffd3bc}
+.blank.ok{color:var(--good);border-bottom-color:var(--good);background:var(--good-soft)}
+.blank.bad{color:var(--bad);border-bottom-color:var(--bad);background:var(--bad-soft)}
+@media (max-width:920px){.match-layout{grid-template-columns:1fr}}
+@media (max-width:520px){.term{min-width:0;font-size:15px;padding:6px 8px 6px 10px}.desc{font-size:15px;gap:7px;padding:6px 4px}}
+
+/* ---------- 5 teasers ---------- */
+.teasers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.teaser{display:flex;flex-direction:column;gap:10px}
+.q-label{font-size:1.05rem;font-weight:700}
+.answer-field{display:flex;flex-direction:column;gap:4px;font-weight:700}
+textarea.answer{width:100%;min-height:88px;resize:vertical;border:1.5px solid #c2c6ce;border-radius:10px;padding:5px 10px;line-height:28px;font-weight:400;background-color:#fff;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,#e1e3e8 27px,#e1e3e8 28px);background-attachment:local;background-position:0 5px}
+.hint summary{cursor:pointer;font-family:var(--font-display);font-weight:600;color:var(--accent-ink);width:max-content}
+.hint p{margin-top:6px;padding:8px 12px;background:var(--accent-soft);border-radius:10px}
+@media (max-width:920px){.teasers{grid-template-columns:1fr}}
+
+/* ---------- 6 dream object ---------- */
+.dream-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.dream-tools .toolbar{flex:1 1 560px}
+.axis-key{display:flex;align-items:center;gap:12px;padding:8px 14px;border:2px solid var(--ink);border-radius:14px;font-size:14px;flex:none}
+.axis-key svg{width:48px;height:48px}
+.axis-key ul{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+.axis-key li{display:flex;align-items:center;gap:8px}
+.axis-key i{display:block;width:24px;border-top:2px solid}
+.dream-pad{position:relative;aspect-ratio:16/9;border:2px solid var(--ink);border-radius:16px;overflow:hidden;background:#fff;touch-action:none}
+.pad-bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.dream-answers{display:grid;grid-template-columns:1fr 1fr;gap:16px 24px}
+@media (max-width:700px){.dream-answers{grid-template-columns:1fr}}
+
+/* ---------- pager & modal ---------- */
+.pager{max-width:1100px;margin:18px auto 48px;padding:0 16px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.pager > :first-child{justify-self:start}
+.pager > :last-child{justify-self:end}
+.pager-mid{font-family:var(--font-display);color:var(--muted);font-size:14.5px}
+.pager .btn{white-space:nowrap}
+@media (max-width:560px){.pager .btn{padding:8px 12px;font-size:15px}}
+@media (max-width:430px){.pager-mid{visibility:hidden;width:0}}
+.modal-backdrop{position:fixed;inset:0;background:rgba(23,24,28,.45);display:grid;place-items:center;padding:16px;z-index:60}
+.modal{background:#fff;border:2px solid var(--ink);border-radius:18px;padding:22px;max-width:420px;display:grid;gap:12px}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the worksheet</a>
+<header class="topbar">
+  <a class="brand" href="#start" aria-label="Workbook cover">
+    <span class="brand-eyebrow">My workbook</span>
+    <span class="brand-title">3D Printing</span>
+  </a>
+  <nav class="nav" id="nav" aria-label="Workbook sections"></nav>
+</header>
+
+<main id="main">
+
+  <!-- COVER -->
+  <section class="view sheet" data-route="start" aria-labelledby="cover-title">
+    <div class="cover">
+      <div>
+        <p class="eyebrow">My workbook</p>
+        <h1 class="title-outline" id="cover-title">3D Printing</h1>
+        <div class="who">
+          <label class="line-field" for="f-name"><span>Name:</span><input id="f-name" type="text" autocomplete="off"></label>
+          <label class="line-field" for="f-date"><span>Date:</span><input id="f-date" type="text" autocomplete="off"></label>
+        </div>
+      </div>
+      <div class="cover-art" id="cover-art"></div>
+    </div>
+    <h2 class="toc-head">What’s inside</h2>
+    <ol class="toc" id="toc"></ol>
+    <div class="cover-actions">
+      <a class="btn btn-primary" href="#label-printer">Start with page 1 <span aria-hidden="true">→</span></a>
+      <button class="btn btn-quiet" type="button" id="reset-all">Start over</button>
+    </div>
+    <p class="save-note" id="save-note"></p>
+  </section>
+
+  <!-- 1 LABEL THE PRINTER -->
+  <section class="view sheet" data-route="label-printer" aria-labelledby="h-1" hidden>
+    <div class="sec-head"><span class="sec-num">1</span><h2 id="h-1">Label the 3D Printer</h2><span class="sec-rule"></span>
+      <svg class="sec-icon ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M5 8h14M10.5 8v2.5h3V8M9.5 17.5h5"/></svg></div>
+    <p class="sec-intro">Label the 3D printer! Put a term on each line. Tap a word, then tap a line. You can also drag a word onto a line. Tap a filled line to take its word off.</p>
+    <div class="label-box" id="label-box">
+      <h3 class="clue-head">Word bank</h3>
+      <div class="bank" id="bank" aria-label="Word bank"></div>
+      <div class="printer-wrap" id="printer-wrap"></div>
+      <div class="actions">
+        <button class="btn" type="button" id="label-check">Check my labels</button>
+        <button class="btn btn-quiet" type="button" id="label-clear">Clear labels</button>
+      </div>
+      <p class="status" id="label-status" role="status"></p>
+    </div>
+  </section>
+
+  <!-- 2 CROSSWORD -->
+  <section class="view sheet" data-route="crossword" aria-labelledby="h-2" hidden>
+    <div class="sec-head"><span class="sec-num">2</span><h2 id="h-2">3D Printing Crossword Puzzle</h2><span class="sec-rule"></span>
+      <svg class="sec-icon ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></div>
+    <p class="sec-intro">Click a clue or a square, then type. To switch between across and down, click the same square again or press the space bar. Use the word bank to help you. Each word gets crossed off once it’s in the puzzle.</p>
+    <div class="cw-layout">
+      <div class="cw-grid" id="cw-grid"></div>
+      <div class="clues">
+        <div class="cw-bank">
+          <h3 class="clue-head">Word bank</h3>
+          <ul class="cw-bank-list" id="cw-bank" aria-label="Word bank"></ul>
+        </div>
+        <h3 class="clue-head"><span aria-hidden="true">→</span> Across</h3>
+        <ol class="clue-list" id="clues-across"></ol>
+        <h3 class="clue-head"><span aria-hidden="true">↓</span> Down</h3>
+        <ol class="clue-list" id="clues-down"></ol>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" type="button" id="cw-check">Check my answers</button>
+      <button class="btn" type="button" id="cw-clear">Clear the puzzle</button>
+      <button class="btn btn-quiet" type="button" id="cw-reveal">Show answers</button>
+    </div>
+    <p class="status" id="cw-status" role="status"></p>
+  </section>
+
+  <!-- 3 WORD SEARCH -->
+  <section class="view sheet" data-route="word-search" aria-labelledby="h-3" hidden>
+    <div class="sec-head"><span class="sec-num">3</span><h2 id="h-3">3D Printing Word Search</h2><span class="sec-rule"></span>
+      <svg class="sec-icon ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></div>
+    <p class="sec-intro">Find these hidden 3D printing words! Words can go up, down, or across. Drag across a word, or tap its first letter and then its last letter.</p>
+    <div class="ws-layout">
+      <div class="ws-wrap">
+        <svg class="ws-svg" id="ws-svg" viewBox="0 0 8 6" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="ws-grid" id="ws-grid"></div>
+      </div>
+      <div>
+        <h3 class="clue-head">Words to find</h3>
+        <ul class="ws-words" id="ws-words"></ul>
+        <p class="ws-count" id="ws-count"></p>
+        <button class="btn btn-quiet" type="button" id="ws-clear">Clear found words</button>
+      </div>
+    </div>
+    <p class="status" id="ws-status" role="status"></p>
+  </section>
+
+  <!-- 4 SHAPES -->
+  <section class="view sheet" data-route="draw-shapes" aria-labelledby="h-4" hidden>
+    <div class="sec-head"><span class="sec-num">4</span><h2 id="h-4">Draw Your Own 3D Shapes</h2><span class="sec-rule"></span>
+      <svg class="sec-icon ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.8L16 4.4l3.6 3.6L8.8 18.8z"/><path d="M14 6.4l3.6 3.6"/></svg></div>
+    <p class="sec-intro">Let’s learn to draw the building blocks of 3D printing! Follow the step-by-step guides. Trace the dashed lines first, then try drawing each shape on your own.</p>
+    <div class="shape-tabs" id="shape-tabs" aria-label="Choose a shape"></div>
+    <div class="toolbar" id="tb-shapes"></div>
+    <div id="shape-cards"></div>
+  </section>
+
+  <!-- 5 MATCH -->
+  <section class="view sheet" data-route="match-terms" aria-labelledby="h-5" hidden>
+    <div class="sec-head"><span class="sec-num">5</span><h2 id="h-5">Match the 3D Terms</h2><span class="sec-rule"></span>
+      <svg class="sec-icon ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="7" r="2.5"/><circle cx="18.5" cy="17" r="2.5"/><path d="M8 8c3.5 1 5 6.5 8.2 8"/></svg></div>
+    <div class="match-layout">
+      <div class="match-col">
+        <p class="sec-intro">Draw a line from each term to the correct description. Click a term, then click the description that goes with it.</p>
+        <div class="match-board" id="match-board">
+          <svg class="match-svg" id="match-svg" aria-hidden="true"></svg>
+        </div>
+        <div class="actions">
+          <button class="btn" type="button" id="match-check">Check my lines</button>
+          <button class="btn btn-quiet" type="button" id="match-clear">Erase lines</button>
+        </div>
+        <p class="status" id="match-status" role="status"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 BRAIN TEASERS -->
+  <section class="view sheet" data-route="brain-teasers" aria-labelledby="h-6" hidden>
+    <div class="sec-head"><span class="sec-num">6</span><h2 id="h-6">3D Modeling Brain Teasers</h2><span class="sec-rule"></span>
+      <svg class="sec-icon ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.1V16h5v-.1c0-.8.4-1.5 1.1-2.1A6 6 0 0 0 12 3z"/></svg></div>
+    <p class="sec-intro">Challenge your mind and get creative! Draw in each box, then write your answer underneath.</p>
+    <div class="toolbar" id="tb-teasers"></div>
+    <div class="teasers" id="teasers"></div>
+  </section>
+
+  <!-- 7 DREAM OBJECT -->
+  <section class="view sheet" data-route="dream-object" aria-labelledby="h-7" hidden>
+    <div class="sec-head"><span class="sec-num">7</span><h2 id="h-7">Design Your Dream Object</h2><span class="sec-rule"></span>
+      <svg class="sec-icon ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg></div>
+    <p class="sec-intro">Now it’s your turn! Imagine you can print anything you want: a cool toy, a helpful tool, or even something silly. Draw your own invention below and label its parts. What does it do? Why did you design it? Use your imagination! The Ruler draws straight lines along the 3D grid.</p>
+    <div class="dream-tools">
+      <div class="toolbar" id="tb-dream"></div>
+      <div class="axis-key" aria-label="Axis key">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M24 28 L24 6" stroke="#17181c" stroke-width="2.2" fill="none"/><path d="M20 10 L24 5 L28 10" stroke="#17181c" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+          <path d="M24 28 L9 37" stroke="#a5aab3" stroke-width="2.2"/><path d="M24 28 L39 37" stroke="#6b707a" stroke-width="2.2"/>
+          <text x="29" y="10" font-size="9" font-family="Fredoka, sans-serif" font-weight="600" fill="#17181c">Z</text>
+          <text x="3" y="46" font-size="9" font-family="Fredoka, sans-serif" font-weight="600" fill="#8b909a">X</text>
+          <text x="38" y="46" font-size="9" font-family="Fredoka, sans-serif" font-weight="600" fill="#6b707a">Y</text>
+        </svg>
+        <ul>
+          <li><i style="border-color:#a5aab3"></i>X axis</li>
+          <li><i style="border-color:#6b707a"></i>Y axis</li>
+          <li><i style="border-color:#17181c"></i>Z axis</li>
+        </ul>
+      </div>
+    </div>
+    <div class="dream-pad" id="dream-pad"><canvas class="pad-bg" id="dream-bg"></canvas></div>
+    <div class="dream-answers">
+      <label class="answer-field" for="dream-what"><span>What does it do?</span><textarea class="answer" id="dream-what" rows="3"></textarea></label>
+      <label class="answer-field" for="dream-why"><span>Why did you design it?</span><textarea class="answer" id="dream-why" rows="3"></textarea></label>
+    </div>
+  </section>
+</main>
+
+<nav class="pager" id="pager" aria-label="Page navigation"></nav>
+
+<div class="modal-backdrop" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <h2 id="modal-title">Start over?</h2>
+    <p>This erases everything on every page of this workbook in this browser.</p>
+    <div class="actions">
+      <button class="btn" type="button" id="modal-cancel">Keep my work</button>
+      <button class="btn btn-danger" type="button" id="modal-ok">Erase everything</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- helpers ---------- */
+const $ = (s, el) => (el || document).querySelector(s);
+const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+const r4 = n => Math.round(n * 10000) / 10000;
+function h(tag, attrs, ...kids){
+  const el = document.createElement(tag);
+  if (attrs) for (const k in attrs){
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'text') el.textContent = v;
+    else if (k === 'html') el.innerHTML = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids) if (kid != null) el.append(kid);
+  return el;
+}
+function setStatus(el, kind, text){ el.className = 'status' + (kind ? ' ' + kind : ''); el.textContent = text || ''; }
+const CHECK = '<svg class="ico-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const ICON = {
+  undo: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
+  trash: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+  eraser: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21h12"/><path d="M5.4 13.6l7.2-7.2a2 2 0 0 1 2.8 0l3.2 3.2a2 2 0 0 1 0 2.8L12 19H8.6l-3.2-3.2a1.5 1.5 0 0 1 0-2.2z"/><path d="M9 10l5 5"/></svg>',
+  pencil: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.8L16 4.4l3.6 3.6L8.8 18.8z"/><path d="M14 6.4l3.6 3.6"/></svg>',
+  ruler: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16.5 16.5 3 21 7.5 7.5 21z"/><path d="M7 12.5l2 2M10 9.5l2 2M13 6.5l2 2"/></svg>'
+};
+
+/* ---------- saved work (this browser only) ---------- */
+const KEY = 'wb-3d-printing-grade4';
+let canStore = true;
+function freshState(){ return { info:{}, cw:{}, found:[], pads:{}, match:{}, labels:{}, text:{} }; }
+let S = freshState();
+try {
+  const raw = localStorage.getItem(KEY);
+  if (raw){ const o = JSON.parse(raw); if (o && typeof o === 'object') S = Object.assign(freshState(), o); }
+  localStorage.setItem(KEY + ':t', '1'); localStorage.removeItem(KEY + ':t');
+} catch (e) { canStore = false; }
+let saveTimer = 0, ready = false;
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { if (!canStore) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 300);
+  refreshProgress();
+}
+
+/* ---------- sections & routing ---------- */
+const SECTIONS = [
+  { id:'label-printer', n:1, title:'Label the 3D Printer',         short:'Printer',       blurb:'Put the right word on each part of a 3D printer.' },
+  { id:'crossword',     n:2, title:'3D Printing Crossword Puzzle', short:'Crossword',     blurb:'Fill in the puzzle with 3D printing words.' },
+  { id:'word-search',   n:3, title:'3D Printing Word Search',      short:'Word Search',   blurb:'Find 7 hidden words in the letter grid.' },
+  { id:'draw-shapes',   n:4, title:'Draw Your Own 3D Shapes',      short:'3D Shapes',     blurb:'Trace and draw 7 building-block shapes.' },
+  { id:'match-terms',   n:5, title:'Match the 3D Terms',           short:'Match',         blurb:'Match each term to what it means.' },
+  { id:'brain-teasers', n:6, title:'3D Modeling Brain Teasers',    short:'Brain Teasers', blurb:'Three shape puzzles to draw and answer.' },
+  { id:'dream-object',  n:7, title:'Design Your Dream Object',     short:'Dream Object',  blurb:'Invent something and draw it on the 3D grid.' }
+];
+const ROUTES = ['start'].concat(SECTIONS.map(s => s.id));
+let current = null;
+
+function buildNav(){
+  const nav = $('#nav');
+  SECTIONS.forEach(s => nav.append(h('a', { class:'nav-item', href:'#' + s.id, 'data-id':s.id, title:s.title,
+    'aria-label':`${s.n}. ${s.title}`,
+    html:`<span class="nav-n" aria-hidden="true"><span class="n">${s.n}</span>${CHECK}</span><span class="nav-label">${s.short}</span>` })));
+  const toc = $('#toc');
+  SECTIONS.forEach(s => toc.append(h('li', null, h('a', { class:'toc-item', href:'#' + s.id,
+    html:`<span class="sec-num">${s.n}</span><span><span class="toc-title">${s.title}</span><span class="toc-blurb">${s.blurb}</span></span><span class="pill new" data-pill="${s.id}">Not started</span>` }))));
+}
+
+function route(){
+  const id = (location.hash || '').slice(1);
+  show(ROUTES.includes(id) ? id : 'start');
+}
+function show(id){
+  const changed = id !== current;
+  current = id;
+  $$('.view').forEach(v => { v.hidden = v.dataset.route !== id; });
+  $$('.nav-item').forEach(a => { if (a.dataset.id === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  renderPager();
+  if (changed) window.scrollTo(0, 0);
+  const active = $('.nav-item[aria-current]');
+  if (active && active.scrollIntoView) active.scrollIntoView({ block:'nearest', inline:'nearest' });
+  requestAnimationFrame(drawMatchLines);
+}
+function renderPager(){
+  const p = $('#pager'); p.innerHTML = '';
+  const i = ROUTES.indexOf(current), prev = ROUTES[i - 1], next = ROUTES[i + 1];
+  const label = id => id === 'start' ? 'Cover' : SECTIONS.find(s => s.id === id).short;
+  p.append(prev ? h('a', { class:'btn', href:'#' + prev, html:`<span aria-hidden="true">←</span> ${label(prev)}` }) : h('span'));
+  p.append(h('span', { class:'pager-mid', text: current === 'start' ? 'Cover' : `Page ${i} of ${SECTIONS.length}` }));
+  p.append(next ? h('a', { class:'btn btn-primary', href:'#' + next, html:`${label(next)} <span aria-hidden="true">→</span>` })
+                : h('a', { class:'btn', href:'#start', text:'Back to the cover' }));
+}
+
+/* ---------- 1. crossword ---------- */
+const CW_WORDS = [
+  { n:1, dir:'across', r:4, c:4, ans:'MODEL',    clue:'The digital design made before printing.' },
+  { n:3, dir:'across', r:2, c:0, ans:'NOZZLE',   clue:'The part that squirts out melted material.' },
+  { n:5, dir:'across', r:7, c:2, ans:'EXTRUDE',  clue:'To push out filament and form shapes.' },
+  { n:2, dir:'down',   r:0, c:4, ans:'FILAMENT', clue:'The material used by most 3D printers.' },
+  { n:4, dir:'down',   r:6, c:2, ans:'BED',      clue:'The flat area where printing happens.' },
+  { n:6, dir:'down',   r:4, c:8, ans:'LAYER',    clue:'One thin part of a 3D printed object.' }
+];
+const CW_N = 9;
+const cw = { cells:{}, dir:'across', active:null };
+const cwKey = (r, c) => r + ',' + c;
+CW_WORDS.forEach((w, i) => {
+  for (let k = 0; k < w.ans.length; k++){
+    const r = w.r + (w.dir === 'down' ? k : 0), c = w.c + (w.dir === 'across' ? k : 0), key = cwKey(r, c);
+    const cell = cw.cells[key] || (cw.cells[key] = { r, c, key, ans:w.ans[k] });
+    if (cell.ans !== w.ans[k]) console.warn('Crossword letters disagree at', key);
+    cell[w.dir] = i; cell[w.dir + 'K'] = k;
+    if (k === 0) cell.num = w.n;
+  }
+});
+function cwWordCells(i){
+  const w = CW_WORDS[i], out = [];
+  for (let k = 0; k < w.ans.length; k++) out.push(cw.cells[cwKey(w.r + (w.dir === 'down' ? k : 0), w.c + (w.dir === 'across' ? k : 0))]);
+  return out;
+}
+const cwOther = d => d === 'across' ? 'down' : 'across';
+
+function buildCrossword(){
+  const grid = $('#cw-grid');
+  for (let r = 0; r < CW_N; r++) for (let c = 0; c < CW_N; c++){
+    const cell = cw.cells[cwKey(r, c)];
+    if (!cell){ grid.append(h('div', { 'aria-hidden':'true' })); continue; }
+    const dir = cell.across !== undefined ? 'across' : 'down', w = CW_WORDS[cell[dir]];
+    const input = h('input', { type:'text', inputmode:'text', autocomplete:'off', autocapitalize:'characters', spellcheck:'false',
+      'aria-label':`${w.n} ${dir}, letter ${cell[dir + 'K'] + 1} of ${w.ans.length}` });
+    input.value = S.cw[cell.key] || '';
+    const el = h('div', { class:'cw-cell' }, cell.num ? h('span', { class:'cw-num', text:String(cell.num), 'aria-hidden':'true' }) : null, input);
+    cell.el = el; cell.input = input;
+    input.addEventListener('pointerdown', () => { cell.wasFocused = document.activeElement === input; });
+    input.addEventListener('click', () => {
+      if (cell.wasFocused && cell.across !== undefined && cell.down !== undefined){ cw.dir = cwOther(cw.dir); cwHighlight(); }
+      cell.wasFocused = false;
+    });
+    input.addEventListener('focus', () => {
+      cw.active = cell;
+      if (cell[cw.dir] === undefined) cw.dir = cwOther(cw.dir);
+      cwHighlight();
+      setTimeout(() => { if (document.activeElement === input) try { input.select(); } catch (e) {} }, 0);
+    });
+    input.addEventListener('input', () => {
+      const v = (input.value.toUpperCase().match(/[A-Z]/g) || []).pop() || '';
+      input.value = v; cwSet(cell, v);
+      if (v) cwStep(1);
+    });
+    input.addEventListener('keydown', e => cwKeydown(e, cell));
+    grid.append(el);
+  }
+  ['across', 'down'].forEach(dir => {
+    const ol = $('#clues-' + dir);
+    CW_WORDS.map((w, i) => ({ w, i })).filter(x => x.w.dir === dir).sort((a, b) => a.w.n - b.w.n).forEach(({ w, i }) => {
+      ol.append(h('li', null, h('button', { type:'button', class:'clue', 'data-i':i,
+        html:`<b>${w.n}.</b><span>${w.clue}<span class="len">(${w.ans.length} letters)</span></span>`,
+        onclick:() => { const cells = cwWordCells(i); cwFocus(cells.find(c => !c.input.value) || cells[0], w.dir); } })));
+    });
+  });
+  const bank = $('#cw-bank');
+  CW_WORDS.map(w => w.ans).sort().forEach(a => bank.append(h('li', { 'data-w':a, text:a })));
+  cwBankRender();
+  $('#cw-check').onclick = cwCheck;
+  $('#cw-clear').onclick = () => {
+    Object.values(cw.cells).forEach(c => { c.input.value = ''; c.el.classList.remove('ok', 'bad'); });
+    S.cw = {}; save(); cwBankRender(); setStatus($('#cw-status'), '', '');
+  };
+  $('#cw-reveal').onclick = () => {
+    Object.values(cw.cells).forEach(c => { c.input.value = c.ans; S.cw[c.key] = c.ans; c.el.classList.remove('bad'); c.el.classList.add('ok'); });
+    save(); cwBankRender(); setStatus($('#cw-status'), 'info', 'Here are all the answers.');
+  };
+}
+function cwFocus(cell, dir){
+  if (dir && cell[dir] !== undefined) cw.dir = dir;
+  cw.active = cell;
+  cell.input.focus({ preventScroll:true });
+  cwHighlight();
+}
+function cwHighlight(){
+  $$('.cw-cell.in-word, .cw-cell.is-active').forEach(el => el.classList.remove('in-word', 'is-active'));
+  $$('.clue.is-active').forEach(el => el.classList.remove('is-active'));
+  if (!cw.active) return;
+  const i = cw.active[cw.dir];
+  if (i !== undefined){
+    cwWordCells(i).forEach(c => c.el.classList.add('in-word'));
+    const b = $(`.clue[data-i="${i}"]`); if (b) b.classList.add('is-active');
+  }
+  cw.active.el.classList.add('is-active');
+}
+function cwStep(delta){
+  if (!cw.active) return;
+  const i = cw.active[cw.dir]; if (i === undefined) return;
+  const cells = cwWordCells(i), next = cells[cells.indexOf(cw.active) + delta];
+  if (next) cwFocus(next, cw.dir);
+}
+function cwKeydown(e, cell){
+  const k = e.key;
+  if (k === 'Backspace'){
+    e.preventDefault();
+    if (cell.input.value){ cell.input.value = ''; cwSet(cell, ''); }
+    else { cwStep(-1); if (cw.active !== cell){ cw.active.input.value = ''; cwSet(cw.active, ''); } }
+    return;
+  }
+  if (k === 'Delete'){ e.preventDefault(); cell.input.value = ''; cwSet(cell, ''); return; }
+  if (k === ' '){
+    e.preventDefault();
+    if (cell.across !== undefined && cell.down !== undefined){ cw.dir = cwOther(cw.dir); cwHighlight(); }
+    return;
+  }
+  const arrows = { ArrowLeft:[0, -1], ArrowRight:[0, 1], ArrowUp:[-1, 0], ArrowDown:[1, 0] };
+  if (arrows[k]){
+    e.preventDefault();
+    const [dr, dc] = arrows[k];
+    let r = cell.r + dr, c = cell.c + dc;
+    while (r >= 0 && r < CW_N && c >= 0 && c < CW_N){
+      const t = cw.cells[cwKey(r, c)];
+      if (t){ cwFocus(t, dc ? 'across' : 'down'); return; }
+      r += dr; c += dc;
+    }
+    return;
+  }
+  if (/^[a-zA-Z]$/.test(k) && !e.ctrlKey && !e.metaKey && !e.altKey){
+    e.preventDefault();
+    cell.input.value = k.toUpperCase(); cwSet(cell, cell.input.value); cwStep(1);
+  }
+}
+function cwSet(cell, v){
+  if (v) S.cw[cell.key] = v; else delete S.cw[cell.key];
+  cell.el.classList.remove('ok', 'bad');
+  save();
+  cwBankRender();
+  const st = $('#cw-status');
+  if (cwSolved()){
+    Object.values(cw.cells).forEach(c => c.el.classList.add('ok'));
+    setStatus(st, 'good', 'You solved the whole puzzle. Great job!');
+  } else if (st.classList.contains('good')) setStatus(st, '', '');
+}
+function cwBankRender(){
+  // a bank word is crossed off once any answer slot spells it, right place or not, like crossing off on paper
+  const slots = CW_WORDS.map((w, i) => cwWordCells(i).map(c => S.cw[c.key] || '').join(''));
+  $$('#cw-bank li').forEach(li => {
+    const used = slots.includes(li.dataset.w);
+    li.classList.toggle('is-used', used);
+    li.setAttribute('aria-label', li.dataset.w + (used ? ', used' : ''));
+  });
+}
+const cwSolved = () => Object.values(cw.cells).every(c => S.cw[c.key] === c.ans);
+const cwWordsRight = () => CW_WORDS.filter((w, i) => cwWordCells(i).every(c => S.cw[c.key] === c.ans)).length;
+function cwCheck(){
+  let filled = 0, wrong = 0;
+  Object.values(cw.cells).forEach(c => {
+    const v = c.input.value; c.el.classList.remove('ok', 'bad');
+    if (!v) return;
+    filled++;
+    if (v === c.ans) c.el.classList.add('ok'); else { c.el.classList.add('bad'); wrong++; }
+  });
+  const right = cwWordsRight(), st = $('#cw-status');
+  if (right === CW_WORDS.length) setStatus(st, 'good', 'You solved the whole puzzle. Great job!');
+  else if (!filled) setStatus(st, 'info', 'Type some letters first, then check.');
+  else if (!wrong) setStatus(st, 'info', `Every letter so far is right. ${right} of ${CW_WORDS.length} words are done. Keep going!`);
+  else setStatus(st, 'bad', `${right} of ${CW_WORDS.length} words are right. Fix the red letters and check again.`);
+}
+
+/* ---------- 2. word search ---------- */
+const WS_ROWS = ['FILAMENT', 'ONOZZLEM', 'EXTRUDEO', 'LAYERSLD', 'SLICEMOE', 'BEDYORNL'];
+const WS_R = 6, WS_C = 8;
+const WS_LIST = ['MODEL', 'NOZZLE', 'LAYER', 'SLICE', 'FILAMENT', 'EXTRUDE', 'BED'];
+const WS_COLORS = ['#ff5b14', '#2f6fed', '#13a37a', '#8b5cf6', '#e0337e', '#d4a20a', '#0891b2'];
+const ws = { drag:null, pending:null };
+const wsFoundSet = () => new Set(S.found.map(f => f.w));
+const wsStraight = (a, b) => { const dr = b.r - a.r, dc = b.c - a.c; return dr === 0 || dc === 0 || Math.abs(dr) === Math.abs(dc); };
+function wsSnap(a, b){
+  if (wsStraight(a, b)) return b;
+  const dr = b.r - a.r, dc = b.c - a.c, step = Math.PI / 4;
+  const k = Math.round(Math.atan2(dr, dc) / step);
+  const ur = Math.round(Math.sin(k * step)), uc = Math.round(Math.cos(k * step));
+  let len = Math.max(Math.abs(dr), Math.abs(dc));
+  while (len > 0){ const r = a.r + ur * len, c = a.c + uc * len; if (r >= 0 && r < WS_R && c >= 0 && c < WS_C) break; len--; }
+  return { r:a.r + ur * len, c:a.c + uc * len };
+}
+function wsLetters(a, b){
+  const dr = Math.sign(b.r - a.r), dc = Math.sign(b.c - a.c), n = Math.max(Math.abs(b.r - a.r), Math.abs(b.c - a.c));
+  let s = ''; for (let i = 0; i <= n; i++) s += WS_ROWS[a.r + dr * i][a.c + dc * i];
+  return s;
+}
+const titleCase = w => w[0] + w.slice(1).toLowerCase();
+function wsTry(a, b){
+  const s = wsLetters(a, b); if (s.length < 2) return;
+  const rev = s.split('').reverse().join(''), found = wsFoundSet(), st = $('#ws-status');
+  const hit = WS_LIST.find(w => w === s || w === rev);
+  if (hit && !found.has(hit)){
+    S.found.push({ w:hit, a:[a.r, a.c], b:[b.r, b.c] }); save();
+    if (S.found.length === WS_LIST.length) setStatus(st, 'good', 'You found all 7 words!');
+    else setStatus(st, 'info', `Nice! You found ${titleCase(hit)}.`);
+  } else if (hit) setStatus(st, 'info', `You already found ${titleCase(hit)}.`);
+  else setStatus(st, 'info', 'That’s not one of the words. Keep looking!');
+}
+function wsTap(rc){
+  if (ws.pending){
+    const p = ws.pending;
+    if (p.r === rc.r && p.c === rc.c) ws.pending = null;
+    else if (wsStraight(p, rc)){ ws.pending = null; wsTry(p, rc); }
+    else ws.pending = rc;
+  } else ws.pending = rc;
+  wsRender();
+}
+function wsAt(e, clamp){
+  const g = $('#ws-grid').getBoundingClientRect();
+  let c = Math.floor((e.clientX - g.left) / (g.width / WS_C)), r = Math.floor((e.clientY - g.top) / (g.height / WS_R));
+  if (clamp){ c = Math.max(0, Math.min(WS_C - 1, c)); r = Math.max(0, Math.min(WS_R - 1, r)); }
+  else if (c < 0 || c >= WS_C || r < 0 || r >= WS_R) return null;
+  return { r, c };
+}
+function buildWordSearch(){
+  const grid = $('#ws-grid');
+  for (let r = 0; r < WS_R; r++) for (let c = 0; c < WS_C; c++)
+    grid.append(h('button', { type:'button', class:'ws-cell', 'data-r':r, 'data-c':c, text:WS_ROWS[r][c], 'aria-label':`${WS_ROWS[r][c]}, row ${r + 1}, column ${c + 1}` }));
+  const list = $('#ws-words');
+  WS_LIST.forEach((w, i) => list.append(h('li', { class:'ws-word', 'data-w':w, style:`--hl:${WS_COLORS[i]}`,
+    html:`<span class="ws-box" aria-hidden="true">${CHECK}</span><span class="ws-text">${titleCase(w)}</span>` })));
+  grid.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const rc = wsAt(e); if (!rc) return;
+    e.preventDefault();
+    try { grid.setPointerCapture(e.pointerId); } catch (_) {}
+    ws.drag = { a:rc, b:rc }; wsRender();
+  });
+  grid.addEventListener('pointermove', e => {
+    if (!ws.drag) return;
+    const b = wsSnap(ws.drag.a, wsAt(e, true));
+    if (b.r !== ws.drag.b.r || b.c !== ws.drag.b.c){ ws.drag.b = b; wsRender(); }
+  });
+  grid.addEventListener('pointerup', () => {
+    if (!ws.drag) return;
+    const { a, b } = ws.drag; ws.drag = null;
+    if (a.r === b.r && a.c === b.c) wsTap(a);
+    else { ws.pending = null; wsTry(a, b); wsRender(); }
+  });
+  grid.addEventListener('pointercancel', () => { ws.drag = null; wsRender(); });
+  grid.addEventListener('click', e => {
+    if (e.detail !== 0) return;               // keyboard Enter / Space only
+    const b = e.target.closest('.ws-cell'); if (b) wsTap({ r:+b.dataset.r, c:+b.dataset.c });
+  });
+  $('#ws-clear').onclick = () => { S.found = []; ws.pending = null; save(); wsRender(); setStatus($('#ws-status'), '', ''); };
+  wsRender();
+}
+function wsRender(){
+  let out = '';
+  const line = (a, b, color, op) => `<line x1="${a[1] + .5}" y1="${a[0] + .5}" x2="${b[1] + .5}" y2="${b[0] + .5}" stroke="${color}" stroke-opacity="${op}" stroke-width=".76" stroke-linecap="round"/>`;
+  S.found.forEach(f => { out += line(f.a, f.b, WS_COLORS[WS_LIST.indexOf(f.w)] || '#ff5b14', .36); });
+  if (ws.drag) out += line([ws.drag.a.r, ws.drag.a.c], [ws.drag.b.r, ws.drag.b.c], '#17181c', .16);
+  if (ws.pending) out += `<circle cx="${ws.pending.c + .5}" cy="${ws.pending.r + .5}" r=".38" fill="#ff5b14" fill-opacity=".32"/>`;
+  $('#ws-svg').innerHTML = out;
+  const found = wsFoundSet();
+  $$('.ws-word').forEach(li => li.classList.toggle('is-found', found.has(li.dataset.w)));
+  $('#ws-count').textContent = `Found ${found.size} of ${WS_LIST.length}`;
+}
+
+/* ---------- drawing pads ---------- */
+const COLORS = [['Black', '#17181c'], ['Orange', '#ff5b14'], ['Blue', '#2f6fed'], ['Green', '#13a37a'], ['Purple', '#8b5cf6'], ['Pink', '#e0337e']];
+const PADS = {};
+function inkIn(strokes){
+  let start = 0;
+  for (let i = strokes.length - 1; i >= 0; i--) if (strokes[i].k === 'clear'){ start = i + 1; break; }
+  for (let i = start; i < strokes.length; i++) if (strokes[i].k === 'p') return true;
+  return false;
+}
+const padHasInk = id => inkIn(S.pads[id] || []);
+
+class Pad {
+  constructor(host, id, tools, opts){
+    this.host = host; this.id = id; this.tools = tools; this.opts = opts || {};
+    let saved = Array.isArray(S.pads[id]) ? S.pads[id] : [];
+    const ci = saved.map(s => s.k).lastIndexOf('clear');
+    if (ci >= 0) saved = saved.slice(ci + 1);
+    this.strokes = saved; S.pads[id] = this.strokes;
+    this.cv = h('canvas', { class:'pad-canvas', role:'img', 'aria-label':this.opts.label || 'Drawing area' });
+    host.append(this.cv);
+    this.ctx = this.cv.getContext('2d');
+    this.w = 0; this.h = 0; this.dpr = 1; this.cur = null; this.pid = null;
+    this.cv.addEventListener('pointerdown', e => this.down(e));
+    this.cv.addEventListener('pointermove', e => this.move(e));
+    this.cv.addEventListener('pointerup', e => this.up(e));
+    this.cv.addEventListener('pointercancel', e => this.up(e));
+    this.cv.addEventListener('lostpointercapture', e => this.up(e));
+    if ('ResizeObserver' in window) new ResizeObserver(() => this.resize()).observe(host);
+    else window.addEventListener('resize', () => this.resize());
+    this.resize();
+    PADS[id] = this;
+  }
+  resize(){
+    const w = this.host.clientWidth, hh = this.host.clientHeight;
+    if (!w || !hh) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    if (w === this.w && hh === this.h && dpr === this.dpr) return;
+    this.w = w; this.h = hh; this.dpr = dpr;
+    this.cv.width = Math.round(w * dpr); this.cv.height = Math.round(hh * dpr);
+    if (this.opts.onResize) this.opts.onResize(w, hh, dpr);
+    this.redraw();
+  }
+  pt(e){ const r = this.cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; }
+  down(e){
+    if (this.cur || !this.w) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    try { this.cv.setPointerCapture(e.pointerId); } catch (_) {}
+    this.pid = e.pointerId;
+    const t = this.tools, p = this.pt(e);
+    if (t.tool === 'ruler' && this.opts.snap){
+      const s = this.opts.snap(p, p);
+      this.cur = { k:'p', c:t.color, w:r4(t.size / this.w), p:s.a.concat(s.b), ruler:true, start:p };
+    } else {
+      const er = t.tool === 'eraser';
+      this.cur = { k:er ? 'e' : 'p', c:er ? '#000' : t.color, w:r4((er ? t.size * 4 : t.size) / this.w), p:[r4(p[0]), r4(p[1])] };
+    }
+    this.redraw();
+  }
+  move(e){
+    if (!this.cur || e.pointerId !== this.pid) return;
+    e.preventDefault();
+    if (this.cur.ruler){ const s = this.opts.snap(this.cur.start, this.pt(e)); this.cur.p = s.a.concat(s.b); this.redraw(); return; }
+    const list = (e.getCoalescedEvents && e.getCoalescedEvents()) || [];
+    for (const ev of (list.length ? list : [e])){
+      const p = this.pt(ev), P = this.cur.p, n = P.length;
+      if (Math.hypot((p[0] - P[n - 2]) * this.w, (p[1] - P[n - 1]) * this.h) < 1.2) continue;
+      P.push(r4(p[0]), r4(p[1]));
+      this.seg(this.cur, n - 2);
+    }
+  }
+  up(e){
+    if (!this.cur || (e && e.pointerId !== this.pid)) return;
+    const s = this.cur; this.cur = null; this.pid = null;
+    const ruler = s.ruler; delete s.ruler; delete s.start;
+    if (ruler && s.p[0] === s.p[2] && s.p[1] === s.p[3]){ this.redraw(); return; }
+    this.strokes.push(s); this.redraw(); this.commit();
+  }
+  style(s){
+    const c = this.ctx;
+    c.globalCompositeOperation = s.k === 'e' ? 'destination-out' : 'source-over';
+    c.strokeStyle = c.fillStyle = s.c;
+    c.lineWidth = Math.max(1, s.w * this.w); c.lineCap = 'round'; c.lineJoin = 'round';
+  }
+  seg(s, i){
+    const c = this.ctx, P = s.p;
+    c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); this.style(s);
+    c.beginPath(); c.moveTo(P[i] * this.w, P[i + 1] * this.h); c.lineTo(P[i + 2] * this.w, P[i + 3] * this.h); c.stroke();
+    c.globalCompositeOperation = 'source-over';
+  }
+  draw(s){
+    const c = this.ctx, P = s.p, W = this.w, H = this.h, n = P.length / 2;
+    this.style(s);
+    if (n === 1 || (n === 2 && P[0] === P[2] && P[1] === P[3])){
+      c.beginPath(); c.arc(P[0] * W, P[1] * H, Math.max(1, s.w * W) / 2, 0, Math.PI * 2); c.fill(); return;
+    }
+    c.beginPath(); c.moveTo(P[0] * W, P[1] * H);
+    for (let i = 1; i < n - 1; i++){
+      const x = P[i * 2] * W, y = P[i * 2 + 1] * H, nx = P[i * 2 + 2] * W, ny = P[i * 2 + 3] * H;
+      c.quadraticCurveTo(x, y, (x + nx) / 2, (y + ny) / 2);
+    }
+    c.lineTo(P[(n - 1) * 2] * W, P[(n - 1) * 2 + 1] * H); c.stroke();
+  }
+  redraw(){
+    const c = this.ctx;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over';
+    c.clearRect(0, 0, this.cv.width, this.cv.height);
+    if (!this.w) return;
+    c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    let start = 0;
+    for (let i = this.strokes.length - 1; i >= 0; i--) if (this.strokes[i].k === 'clear'){ start = i + 1; break; }
+    for (let i = start; i < this.strokes.length; i++) this.draw(this.strokes[i]);
+    if (this.cur) this.draw(this.cur);
+    c.globalCompositeOperation = 'source-over';
+  }
+  commit(){ S.pads[this.id] = this.strokes; save(); }
+  undo(){ if (!this.strokes.length) return; this.strokes.pop(); this.redraw(); this.commit(); }
+  clear(){
+    const last = this.strokes[this.strokes.length - 1];
+    if (!this.strokes.length || (last && last.k === 'clear')) return;
+    this.strokes.push({ k:'clear' }); this.redraw(); this.commit();
+  }
+  reset(){ this.strokes = []; S.pads[this.id] = this.strokes; this.cur = null; this.redraw(); }
+}
+
+function buildToolbar(el, scope, tools, cfg){
+  const toolBtns = {};
+  const sep = () => h('span', { class:'tb-sep', 'aria-hidden':'true' });
+  const mk = (tool, label, icon) => {
+    const b = h('button', { type:'button', class:'tool-btn', 'aria-pressed':'false', html:`${icon}<span>${label}</span>`,
+      onclick:() => {
+        if (!cfg.ruler && tool === 'eraser' && tools.tool === 'eraser') tools.tool = tools.last || 'pen';
+        else { tools.tool = tool; if (tool !== 'eraser') tools.last = tool; }
+        sync();
+      } });
+    toolBtns[tool] = b; return b;
+  };
+  if (cfg.ruler) el.append(mk('pen', 'Pencil', ICON.pencil), mk('ruler', 'Ruler', ICON.ruler), mk('eraser', 'Eraser', ICON.eraser), sep());
+  else el.append(h('span', { class:'tb-label', text:'Pencil color' }));
+  const sw = COLORS.slice(0, cfg.colors).map(([n, c]) => {
+    const b = h('button', { type:'button', class:'swatch', style:`--sw:${c}`, 'aria-label':n, 'aria-pressed':'false',
+      onclick:() => { tools.color = c; if (tools.tool === 'eraser') tools.tool = tools.last || 'pen'; sync(); } });
+    b.dataset.c = c; return b;
+  });
+  el.append(...sw);
+  if (!cfg.ruler) el.append(sep(), mk('eraser', 'Eraser', ICON.eraser));
+  let sizeBtns = [];
+  if (cfg.sizes){
+    el.append(sep(), h('span', { class:'tb-label', text:'Size' }));
+    sizeBtns = cfg.sizes.map(([n, px]) => {
+      const b = h('button', { type:'button', class:'tool-btn size-btn', 'aria-label':n, 'aria-pressed':'false',
+        html:`<span class="size-dot" style="width:${px + 3}px;height:${px + 3}px"></span>`, onclick:() => { tools.size = px; sync(); } });
+      b.dataset.px = px; return b;
+    });
+    el.append(...sizeBtns);
+  }
+  function sync(){
+    for (const t in toolBtns) toolBtns[t].setAttribute('aria-pressed', String(tools.tool === t));
+    sw.forEach(b => b.setAttribute('aria-pressed', String(tools.tool !== 'eraser' && tools.color === b.dataset.c)));
+    sizeBtns.forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.px === tools.size)));
+    scope.dataset.tool = tools.tool;
+  }
+  sync();
+}
+function padBlock(label, id, tools, inner, aria){
+  const pad = h('div', { class:'pad', html:inner || '' });
+  const head = h('div', { class:'pad-head' }, h('span', { class:'label-caps', text:label }));
+  const p = new Pad(pad, id, tools, { label:aria });
+  head.append(
+    h('button', { type:'button', class:'mini-btn', html:`${ICON.undo}<span>Undo</span>`, 'aria-label':`Undo in ${aria}`, onclick:() => p.undo() }),
+    h('button', { type:'button', class:'mini-btn', html:`${ICON.trash}<span>Clear</span>`, 'aria-label':`Clear ${aria}`, onclick:() => p.clear() }));
+  return h('div', { class:'pad-block' }, head, pad);
+}
+
+/* ---------- 3. shapes ---------- */
+function hexPts(cx, cy, r){ return [0, 60, 120, 180, 240, 300].map(a => [r4(cx + r * Math.cos(a * Math.PI / 180)), r4(cy - r * Math.sin(a * Math.PI / 180))]); }
+const HEX_A = hexPts(70, 105, 36), HEX_B = hexPts(128, 63, 36);
+const hexPath = pts => 'M' + pts.map(p => p.join(' ')).join(' L') + ' Z';
+const SHAPES = [
+  { id:'cone', name:'Cone', steps:[
+    { t:'Draw a small oval for the base.', g:[['ellipse', 100, 124, 52, 14]] },
+    { t:'Draw a point above the oval.', g:[['dot', 100, 20]] },
+    { t:'Connect the oval’s edges to the point.', g:[['path', 'M48 124 L100 20 L152 124']] } ] },
+  { id:'cylinder', name:'Cylinder', steps:[
+    { t:'Draw two ovals, one above the other.', g:[['ellipse', 100, 30, 46, 13], ['ellipse', 100, 120, 46, 13]] },
+    { t:'Connect them with straight lines at the sides.', g:[['path', 'M54 30 V120 M146 30 V120']] } ] },
+  { id:'pyramid', name:'Pyramid', steps:[
+    { t:'Draw a square for the base.', g:[['path', 'M38 130 L122 130 L162 100 L78 100 Z']] },
+    { t:'Place a point above the square’s center.', g:[['x', 100, 115], ['dash', 'M100 115 V20'], ['dot', 100, 20]] },
+    { t:'Connect each corner of the square to the top point.', g:[['path', 'M38 130 L100 20 L122 130 M162 100 L100 20 L78 100']] } ] },
+  { id:'cube', name:'Cube', steps:[
+    { t:'Draw a square.', g:[['path', 'M40 58 H120 V138 H40 Z']] },
+    { t:'Draw another slightly above and to the right.', g:[['path', 'M76 22 H156 V102 H76 Z']] },
+    { t:'Connect the matching corners.', g:[['path', 'M40 58 L76 22 M120 58 L156 22 M120 138 L156 102 M40 138 L76 102']] } ] },
+  { id:'sphere', name:'Sphere', steps:[
+    { t:'Draw a circle.', g:[['ellipse', 100, 75, 58, 58]] },
+    { t:'Add a curved line from top left to bottom right to show it’s round!', g:[['path', 'M66.7 27.5 Q64 116 133.3 122.5']] } ] },
+  { id:'tri-prism', name:'Triangular Prism', steps:[
+    { t:'Draw a triangle.', g:[['path', 'M34 136 L106 136 L70 74 Z']] },
+    { t:'Draw another the same size behind it.', g:[['path', 'M90 92 L162 92 L126 30 Z']] },
+    { t:'Connect the corners.', g:[['path', 'M34 136 L90 92 M106 136 L162 92 M70 74 L126 30']] } ] },
+  { id:'hex-prism', name:'Hexagonal Prism', steps:[
+    { t:'Draw a hexagon.', g:[['path', hexPath(HEX_A)]] },
+    { t:'Draw another behind it.', g:[['path', hexPath(HEX_B)]] },
+    { t:'Connect the corners.', g:[['path', HEX_A.map((p, i) => `M${p.join(' ')} L${HEX_B[i].join(' ')}`).join(' ')]] } ] }
+];
+function prim(p, cls, dotR){
+  const t = p[0], a = p.slice(1);
+  if (t === 'ellipse') return `<ellipse class="shp ${cls}" cx="${a[0]}" cy="${a[1]}" rx="${a[2]}" ry="${a[3]}"/>`;
+  if (t === 'path') return `<path class="shp ${cls}" d="${a[0]}"/>`;
+  if (t === 'dash') return `<path class="shp ${cls} is-dash" d="${a[0]}"/>`;
+  if (t === 'dot') return `<circle class="shp ${cls} is-dot" cx="${a[0]}" cy="${a[1]}" r="${dotR}"/>`;
+  if (t === 'x') return `<path class="shp ${cls}" d="M${a[0] - 5} ${a[1] - 5} l10 10 m0 -10 l-10 10"/>`;
+  return '';
+}
+const thumbSVG = (sh, k) => `<svg viewBox="0 0 200 150" aria-hidden="true">${sh.steps.slice(0, k).map(st => st.g.map(p => prim(p, 's-old', 6)).join('')).join('')}${sh.steps[k].g.map(p => prim(p, 's-new', 7)).join('')}</svg>`;
+const guideSVG = sh => `<svg class="guide" viewBox="0 0 200 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${sh.steps.map((st, k) => `<g data-step="${k}">${st.g.map(p => prim(p, 's-guide', 3.4)).join('')}</g>`).join('')}</svg>`;
+const shapeIcon = sh => `<svg class="icon" viewBox="0 0 200 150" aria-hidden="true">${sh.steps.map(st => st.g.filter(p => p[0] !== 'x' && p[0] !== 'dash' && p[0] !== 'dot').map(p => prim(p, 's-icon', 0)).join('')).join('')}</svg>`;
+
+function buildShapes(){
+  const section = $('[data-route="draw-shapes"]');
+  const tools = { tool:'pen', last:'pen', color:COLORS[0][1], size:3.5 };
+  buildToolbar($('#tb-shapes'), section, tools, { colors:4 });
+  const tabs = $('#shape-tabs'), cards = $('#shape-cards');
+  SHAPES.forEach((sh, i) => {
+    tabs.append(h('button', { type:'button', class:'shape-tab', id:'tab-' + sh.id, 'aria-pressed':'false', 'aria-controls':'card-' + sh.id,
+      html:`${shapeIcon(sh)}<span>${sh.name}</span><span class="tab-tick" aria-hidden="true">${CHECK}</span>`, onclick:() => selectShape(i) }));
+    const card = h('article', { class:'shape-card card', id:'card-' + sh.id, 'aria-label':sh.name, hidden:true });
+    const info = h('div', null, h('h3', { class:'shape-name', text:sh.name }));
+    const ol = h('ol', { class:'steps' });
+    sh.steps.forEach((st, k) => {
+      const b = h('button', { type:'button', class:'step', html:`<span class="step-n">${k + 1}</span><span>${st.t}</span>` });
+      const on = () => $$(`.guide [data-step="${k}"]`, card).forEach(g => g.classList.add('hl'));
+      const off = () => $$('.guide .hl', card).forEach(g => g.classList.remove('hl'));
+      b.addEventListener('pointerenter', on); b.addEventListener('pointerleave', off);
+      b.addEventListener('focus', on); b.addEventListener('blur', off);
+      ol.append(h('li', null, b));
+    });
+    const thumbs = h('div', { class:'thumbs' });
+    sh.steps.forEach((st, k) => thumbs.append(h('figure', { class:'thumb', 'aria-label':`Step ${k + 1} picture`, html:`<span class="thumb-n" aria-hidden="true">${k + 1}</span>${thumbSVG(sh, k)}` })));
+    info.append(ol, thumbs);
+    const name = sh.name.toLowerCase();
+    const pads = h('div', { class:'pads' },
+      padBlock('Trace it', sh.id + '-trace', tools, guideSVG(sh), `the ${name} tracing box`),
+      padBlock('Your turn!', sh.id + '-mine', tools, '', `your ${name} drawing box`));
+    const foot = h('div', { class:'card-foot' });
+    foot.append(i > 0 ? h('button', { type:'button', class:'btn', html:`<span aria-hidden="true">←</span> ${SHAPES[i - 1].name}`, onclick:() => selectShape(i - 1, false, true) }) : h('span'));
+    foot.append(i < SHAPES.length - 1
+      ? h('button', { type:'button', class:'btn btn-primary', html:`Next shape: ${SHAPES[i + 1].name} <span aria-hidden="true">→</span>`, onclick:() => selectShape(i + 1, false, true) })
+      : h('a', { class:'btn btn-primary', href:'#match-terms', html:`All shapes done? Go to Match <span aria-hidden="true">→</span>` }));
+    card.append(info, pads, foot);
+    cards.append(card);
+  });
+  const start = Number.isInteger(S.info.shape) && S.info.shape >= 0 && S.info.shape < SHAPES.length ? S.info.shape : 0;
+  selectShape(start, true);
+}
+function selectShape(i, initial, scroll){
+  S.info.shape = i;
+  SHAPES.forEach((sh, k) => {
+    $('#tab-' + sh.id).setAttribute('aria-pressed', String(k === i));
+    $('#card-' + sh.id).hidden = k !== i;
+  });
+  if (!initial) save();
+  if (scroll){ const t = $('#shape-tabs'); if (t.getBoundingClientRect().top < 0) t.scrollIntoView({ block:'start' }); }
+}
+
+/* ---------- 4. match & label ---------- */
+const TERMS = [
+  { id:'filament', t:'Filament', a:'c' }, { id:'layer', t:'Layer', a:'e' }, { id:'print', t:'3D print', a:'d' },
+  { id:'bed', t:'Bed', a:'b' }, { id:'nozzle', t:'Nozzle', a:'a' }, { id:'extrude', t:'Extrude', a:'f' }
+];
+const DESCS = [
+  { id:'a', t:'The part that moves the filament' }, { id:'b', t:'The flat surface where it prints' }, { id:'c', t:'The material used for printing' },
+  { id:'d', t:'The digital 3D design' }, { id:'e', t:'One thin part of a print' }, { id:'f', t:'To push out material to shape' }
+];
+const mt = { sel:null, checked:false };
+function buildMatch(){
+  const board = $('#match-board');
+  TERMS.forEach((term, i) => {
+    board.append(h('button', { type:'button', class:'term', 'data-term':term.id, style:`grid-row:${i + 1};grid-column:1`,
+      html:`<span>${term.t}</span><span class="dot" aria-hidden="true"></span>`, onclick:() => matchClick('term', term.id) }));
+    const d = DESCS[i];
+    board.append(h('button', { type:'button', class:'desc', 'data-desc':d.id, style:`grid-row:${i + 1};grid-column:2`,
+      html:`<span class="dot" aria-hidden="true"></span><b>${d.id}.</b><span>${d.t}</span>`, onclick:() => matchClick('desc', d.id) }));
+  });
+  $('#match-check').onclick = () => {
+    mt.checked = true; renderMatch();
+    const n = Object.keys(S.match).length, right = TERMS.filter(t => S.match[t.id] === t.a).length, st = $('#match-status');
+    if (right === TERMS.length) setStatus(st, 'good', 'All 6 matches are right!');
+    else if (!n) setStatus(st, 'info', 'Draw some lines first, then check.');
+    else if (right === n) setStatus(st, 'info', `${right} of 6 are right so far. Keep going!`);
+    else setStatus(st, 'bad', `${right} of 6 are right. Fix the red dashed lines and check again.`);
+  };
+  $('#match-clear').onclick = () => { S.match = {}; mt.sel = null; mt.checked = false; save(); renderMatch(); setStatus($('#match-status'), '', ''); };
+  if ('ResizeObserver' in window) new ResizeObserver(drawMatchLines).observe(board);
+  window.addEventListener('resize', drawMatchLines);
+  renderMatch();
+}
+function matchClick(kind, id){
+  const sel = mt.sel;
+  if (sel && sel.kind !== kind){
+    const term = kind === 'term' ? id : sel.id, desc = kind === 'desc' ? id : sel.id;
+    if (S.match[term] === desc) delete S.match[term];
+    else { for (const k in S.match) if (S.match[k] === desc) delete S.match[k]; S.match[term] = desc; }
+    mt.sel = null; mt.checked = false; setStatus($('#match-status'), '', ''); save();
+  } else if (sel && sel.id === id) mt.sel = null;
+  else mt.sel = { kind, id };
+  renderMatch();
+}
+function renderMatch(){
+  const linkedDescs = new Set(Object.values(S.match));
+  $$('.term').forEach(b => {
+    const t = TERMS.find(x => x.id === b.dataset.term), m = S.match[t.id];
+    b.classList.toggle('is-selected', !!(mt.sel && mt.sel.kind === 'term' && mt.sel.id === t.id));
+    b.classList.toggle('is-linked', !!m);
+    b.classList.toggle('ok', mt.checked && m === t.a);
+    b.classList.toggle('bad', mt.checked && !!m && m !== t.a);
+    b.setAttribute('aria-label', `${t.t}${m ? ', matched to ' + m : ''}`);
+  });
+  $$('.desc').forEach(b => {
+    b.classList.toggle('is-selected', !!(mt.sel && mt.sel.kind === 'desc' && mt.sel.id === b.dataset.desc));
+    b.classList.toggle('is-linked', linkedDescs.has(b.dataset.desc));
+  });
+  drawMatchLines();
+}
+function drawMatchLines(){
+  const board = $('#match-board'), svg = $('#match-svg');
+  if (!board || !board.offsetParent) return;
+  const br = board.getBoundingClientRect();
+  svg.setAttribute('viewBox', `0 0 ${br.width} ${br.height}`);
+  const center = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2 - br.left, r.top + r.height / 2 - br.top]; };
+  let out = '';
+  TERMS.forEach(t => {
+    const d = S.match[t.id]; if (!d) return;
+    const a = center($(`.term[data-term="${t.id}"] .dot`)), b = center($(`.desc[data-desc="${d}"] .dot`));
+    const cls = mt.checked ? (d === t.a ? 'ok' : 'bad') : '';
+    out += `<line class="${cls}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;
+  });
+  svg.innerHTML = out;
+}
+
+const SLOTS = [
+  { id:'spool',  side:'left',  y:28,  tx:208, ty:28,  a:'Filament' },
+  { id:'nozzle', side:'left',  y:140, tx:221, ty:144, a:'Nozzle' },
+  { id:'bed',    side:'left',  y:252, tx:184, ty:240, a:'Bed' },
+  { id:'strand', side:'right', y:150, tx:225, ty:160, a:'Extrude' },
+  { id:'print',  side:'right', y:200, tx:227, ty:200, a:'3D print' },
+  { id:'layer',  side:'right', y:250, tx:256, ty:224, a:'Layer' }
+];
+function printerSVG(withLeaders, viewBox){
+  let layers = '<rect x="198" y="172" width="34" height="8" rx="4"/>';
+  for (let y = 180; y <= 228; y += 8) layers += `<rect x="198" y="${y}" width="58" height="8" rx="4"/>`;
+  const lead = withLeaders ? SLOTS.map(s => {
+    const x0 = s.side === 'left' ? 130 : 310;
+    return `<path class="leader" d="M${x0} ${s.y} L${s.tx} ${s.ty}"/><circle class="lead-dot" cx="${s.tx}" cy="${s.ty}" r="3.6"/><circle class="lead-dot" cx="${x0}" cy="${s.y}" r="2.4"/>`;
+  }).join('') : '';
+  return `<svg class="printer-svg" viewBox="${viewBox || '0 0 440 300'}" aria-hidden="true">
+    <g fill="#fff" stroke="#17181c" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="150" y="58" width="150" height="200" rx="4"/>
+      <line x1="160" y1="70" x2="290" y2="70"/>
+      <circle cx="225" cy="28" r="17"/><circle cx="225" cy="28" r="9"/><circle cx="225" cy="28" r="2.5" fill="#17181c"/>
+      <line x1="225" y1="45" x2="225" y2="58"/>
+      <path d="M211 39 C186 66 188 100 210 108" fill="none" stroke-width="1.8"/>
+      <line x1="150" y1="117" x2="300" y2="117"/><line x1="150" y1="126" x2="300" y2="126"/>
+      <rect x="203" y="103" width="44" height="34" rx="6"/>
+      <path d="M217 137 H233 L229 148 H221 Z"/>
+      <path d="M225 148 V172" fill="none" stroke-width="2"/>
+      ${layers}
+      <line x1="192" y1="244" x2="192" y2="258"/><line x1="262" y1="244" x2="262" y2="258"/>
+      <rect x="178" y="236" width="98" height="8" rx="3"/>
+      <rect x="150" y="258" width="150" height="34" rx="5"/>
+      <circle cx="167" cy="275" r="4.5"/><circle cx="182" cy="275" r="4.5"/>
+      <rect x="160" y="292" width="14" height="5" rx="1.5"/><rect x="276" y="292" width="14" height="5" rx="1.5"/>
+    </g>${lead}</svg>`;
+}
+const lb = { sel:null, checked:false };
+function buildLabels(){
+  const wrap = $('#printer-wrap');
+  wrap.innerHTML = printerSVG(true);
+  SLOTS.forEach((s, i) => {
+    const b = h('button', { type:'button', class:'blank ' + s.side, 'data-slot':s.id, style:`top:${(s.y / 300 * 100).toFixed(2)}%`,
+      onclick:() => {
+        if (lb.sel){ placeLabel(s.id, lb.sel); lb.sel = null; }
+        else if (S.labels[s.id]){ delete S.labels[s.id]; lb.checked = false; save(); }
+        renderLabels();
+      } });
+    b.dataset.n = i + 1;
+    b.addEventListener('dragover', e => { e.preventDefault(); b.classList.add('drop'); });
+    b.addEventListener('dragleave', () => b.classList.remove('drop'));
+    b.addEventListener('drop', e => {
+      e.preventDefault(); b.classList.remove('drop');
+      const t = e.dataTransfer.getData('text/plain');
+      if (TERMS.some(x => x.t === t)){ placeLabel(s.id, t); lb.sel = null; renderLabels(); }
+    });
+    wrap.append(b);
+  });
+  const bank = $('#bank');
+  TERMS.forEach(t => {
+    const c = h('button', { type:'button', class:'chip', draggable:'true', 'data-t':t.t, text:t.t,
+      onclick:() => { lb.sel = lb.sel === t.t ? null : t.t; renderLabels(); } });
+    c.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', t.t); e.dataTransfer.effectAllowed = 'move'; });
+    bank.append(c);
+  });
+  $('#label-check').onclick = () => {
+    lb.checked = true; renderLabels();
+    const n = Object.keys(S.labels).length, right = SLOTS.filter(s => S.labels[s.id] === s.a).length, st = $('#label-status');
+    if (right === SLOTS.length) setStatus(st, 'good', 'Every label is right!');
+    else if (!n) setStatus(st, 'info', 'Put some words on the lines first, then check.');
+    else if (right === n) setStatus(st, 'info', `${right} of 6 labels are right so far. Keep going!`);
+    else setStatus(st, 'bad', `${right} of 6 labels are right. Tap a red word to take it off and try another.`);
+  };
+  $('#label-clear').onclick = () => { S.labels = {}; lb.sel = null; lb.checked = false; save(); renderLabels(); setStatus($('#label-status'), '', ''); };
+  renderLabels();
+}
+function placeLabel(slot, t){
+  for (const k in S.labels) if (S.labels[k] === t) delete S.labels[k];
+  S.labels[slot] = t; lb.checked = false; setStatus($('#label-status'), '', ''); save();
+}
+function renderLabels(){
+  const used = new Set(Object.values(S.labels));
+  $$('.chip').forEach(c => {
+    c.disabled = used.has(c.dataset.t);
+    c.classList.toggle('is-selected', lb.sel === c.dataset.t);
+    c.setAttribute('aria-pressed', String(lb.sel === c.dataset.t));
+  });
+  $('#label-box').classList.toggle('placing', !!lb.sel);
+  $$('.blank').forEach(b => {
+    const s = SLOTS.find(x => x.id === b.dataset.slot), v = S.labels[s.id];
+    b.innerHTML = v ? v : '<span class="ph">?</span>';
+    b.classList.toggle('ok', lb.checked && v === s.a);
+    b.classList.toggle('bad', lb.checked && !!v && v !== s.a);
+    b.setAttribute('aria-label', `Label line ${b.dataset.n}: ${v || 'empty'}`);
+  });
+}
+
+/* ---------- 5. brain teasers ---------- */
+const TEASERS = [
+  { q:'If you want to make a snowman with three spheres, which shape will you use and how do you stack them?', write:'Write your answer', hint:'Think about which ball should go on the bottom so your snowman doesn’t tip over.' },
+  { q:'What shape would you use to make the top of a rocket? Draw it!', write:'What shape did you draw?', hint:'Look back at page 4. Which shape comes to a point?' },
+  { q:'If you combine a cylinder and a cube, what real-life object could you design?', write:'What object is it?', hint:'Look around the room for things that have round parts and boxy parts.' }
+];
+function buildTeasers(){
+  const section = $('[data-route="brain-teasers"]');
+  const tools = { tool:'pen', last:'pen', color:COLORS[0][1], size:3.5 };
+  buildToolbar($('#tb-teasers'), section, tools, { colors:6 });
+  const wrap = $('#teasers');
+  TEASERS.forEach((t, i) => {
+    const id = 'teaser-' + (i + 1);
+    const ta = h('textarea', { class:'answer', id:id + '-text', rows:'3' });
+    ta.value = S.text[id] || '';
+    ta.addEventListener('input', () => { S.text[id] = ta.value; save(); });
+    wrap.append(h('article', { class:'teaser card' },
+      h('h3', { class:'q-label', text:`Question ${i + 1}:` }),
+      h('p', { text:t.q }),
+      padBlock('Draw it', id, tools, '', `the question ${i + 1} drawing box`),
+      h('label', { class:'answer-field', for:id + '-text' }, h('span', { text:t.write }), ta),
+      h('details', { class:'hint' }, h('summary', { text:'Need a hint?' }), h('p', { text:t.hint }))));
+  });
+}
+
+/* ---------- 6. dream object ---------- */
+const iso = { s:0, dx:0, W:0, H:0 };
+const SQ3 = Math.sqrt(3) / 2;
+function drawIso(W, H, dpr){
+  const cv = $('#dream-bg');
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const c = cv.getContext('2d');
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  const s = W / 26, dx = s * SQ3, t = (s / 2) / dx;
+  Object.assign(iso, { s, dx, W, H });
+  c.strokeStyle = '#e0e2e7'; c.lineWidth = 1; c.beginPath();
+  for (let i = 0; i * dx <= W + 1; i++){ const x = i * dx; c.moveTo(x, 0); c.lineTo(x, H); }
+  const lo = -Math.ceil(W * t / s) - 1, hi = Math.ceil((H + W * t) / s) + 1;
+  for (let j = lo; j <= hi; j++){ const y0 = j * s; c.moveTo(0, y0); c.lineTo(W, y0 + W * t); c.moveTo(0, y0); c.lineTo(W, y0 - W * t); }
+  c.stroke();
+  const lat = (i, j) => [i * dx, j * s + ((i % 2 + 2) % 2 ? s / 2 : 0)];
+  // axes through an origin near the lower left, like the printed page
+  const i0 = Math.max(1, Math.round(0.09 * W / dx)), j0 = Math.round(0.8 * H / s - (i0 % 2 ? .5 : 0));
+  const O = lat(i0, j0);
+  const line = (x1, y1, x2, y2, col, w, dash) => { c.beginPath(); c.setLineDash(dash || []); c.strokeStyle = col; c.lineWidth = w; c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); };
+  const far = W * 2;
+  line(O[0] - far, O[1] + far * t, O[0] + far, O[1] - far * t, '#a5aab3', 1.8);   // X axis
+  line(O[0] - far, O[1] - far * t, O[0] + far, O[1] + far * t, '#6b707a', 1.8);   // Y axis
+  const zTop = O[1] - Math.max(3, Math.floor(O[1] / s) - 2) * s;
+  line(O[0], O[1], O[0], zTop, '#17181c', 2.2);                                   // Z axis
+  c.beginPath(); c.setLineDash([]); c.fillStyle = '#17181c';
+  c.moveTo(O[0], zTop - 7); c.lineTo(O[0] - 5, zTop + 3); c.lineTo(O[0] + 5, zTop + 3); c.closePath(); c.fill();
+  c.beginPath(); c.arc(O[0], O[1], 4.5, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 1.8; c.strokeStyle = '#17181c'; c.stroke();
+  // dashed practice cube near the lower right
+  const i1 = Math.round(0.8 * W / dx), j1 = Math.round(0.9 * H / s - (i1 % 2 ? .5 : 0)), n = 3;
+  const P = lat(i1, j1);
+  const add = (p, a, b) => [p[0] + a * dx, p[1] + b * s];
+  const L = add(P, -n, -n / 2), R = add(P, n, -n / 2), Pt = add(P, 0, -n), Lt = add(L, 0, -n), Rt = add(R, 0, -n), Bt = add(Pt, 0, -n);
+  [[P, L], [P, R], [P, Pt], [L, Lt], [R, Rt], [Pt, Lt], [Pt, Rt], [Lt, Bt], [Rt, Bt]].forEach(([a, b]) => line(a[0], a[1], b[0], b[1], '#949aa4', 1.6, [6, 5]));
+  c.setLineDash([]);
+}
+function isoSnap(a, b){
+  const { s, dx, W, H } = iso;
+  if (!s) return { a, b:a };
+  const i = Math.round(a[0] * W / dx), off = ((i % 2) + 2) % 2 ? s / 2 : 0, j = Math.round((a[1] * H - off) / s);
+  const A = [i * dx, j * s + off], vx = b[0] * W - A[0], vy = b[1] * H - A[1];
+  const dirs = [[0, -1], [0, 1], [SQ3, -.5], [SQ3, .5], [-SQ3, -.5], [-SQ3, .5]];
+  let best = dirs[0], bd = -Infinity;
+  for (const d of dirs){ const dot = vx * d[0] + vy * d[1]; if (dot > bd){ bd = dot; best = d; } }
+  const k = Math.max(0, Math.round(bd / s));
+  const B = [A[0] + best[0] * k * s, A[1] + best[1] * k * s];
+  return { a:[r4(A[0] / W), r4(A[1] / H)], b:[r4(B[0] / W), r4(B[1] / H)] };
+}
+function buildDream(){
+  const section = $('[data-route="dream-object"]');
+  const tools = { tool:'pen', last:'pen', color:COLORS[0][1], size:4 };
+  const tb = $('#tb-dream');
+  buildToolbar(tb, section, tools, { colors:6, ruler:true, sizes:[['Thin', 2.5], ['Medium', 4], ['Thick', 8]] });
+  const pad = new Pad($('#dream-pad'), 'dream', tools, { label:'Drawing area with a 3D grid for your dream object', snap:isoSnap, onResize:drawIso });
+  tb.append(h('span', { class:'tb-spacer' }),
+    h('button', { type:'button', class:'mini-btn', html:`${ICON.undo}<span>Undo</span>`, 'aria-label':'Undo in your dream object drawing', onclick:() => pad.undo() }),
+    h('button', { type:'button', class:'mini-btn', html:`${ICON.trash}<span>Clear</span>`, 'aria-label':'Clear your dream object drawing', onclick:() => pad.clear() }));
+  ['dream-what', 'dream-why'].forEach(id => {
+    const ta = $('#' + id); ta.value = S.text[id] || '';
+    ta.addEventListener('input', () => { S.text[id] = ta.value; save(); });
+  });
+}
+
+/* ---------- progress ---------- */
+const filled = id => !!(S.text[id] && S.text[id].trim());
+function sectionStatus(id){
+  switch (id){
+    case 'crossword': {
+      const cells = Object.values(cw.cells), n = cells.filter(c => S.cw[c.key]).length;
+      return { state: cwSolved() ? 'done' : n ? 'started' : 'new', detail:`${n} of ${cells.length} squares` };
+    }
+    case 'word-search': {
+      const n = wsFoundSet().size;
+      return { state: n === WS_LIST.length ? 'done' : n ? 'started' : 'new', detail:`${n} of ${WS_LIST.length} words` };
+    }
+    case 'draw-shapes': {
+      const n = SHAPES.filter(sh => padHasInk(sh.id + '-mine')).length, any = SHAPES.some(sh => padHasInk(sh.id + '-trace') || padHasInk(sh.id + '-mine'));
+      return { state: n === SHAPES.length ? 'done' : any ? 'started' : 'new', detail:`${n} of ${SHAPES.length} shapes` };
+    }
+    case 'label-printer': {
+      const l = Object.keys(S.labels).length, done = SLOTS.every(s => S.labels[s.id] === s.a);
+      return { state: done ? 'done' : l ? 'started' : 'new', detail:`${l} of ${SLOTS.length} labels` };
+    }
+    case 'match-terms': {
+      const m = Object.keys(S.match).length, done = TERMS.every(t => S.match[t.id] === t.a);
+      return { state: done ? 'done' : m ? 'started' : 'new', detail:`${m} of ${TERMS.length} lines` };
+    }
+    case 'brain-teasers': {
+      const n = TEASERS.filter((t, i) => padHasInk('teaser-' + (i + 1)) || filled('teaser-' + (i + 1))).length;
+      return { state: n === TEASERS.length ? 'done' : n ? 'started' : 'new', detail:`${n} of ${TEASERS.length} answered` };
+    }
+    case 'dream-object': {
+      const n = [padHasInk('dream'), filled('dream-what'), filled('dream-why')].filter(Boolean).length;
+      return { state: n === 3 ? 'done' : n ? 'started' : 'new', detail:`${n} of 3 parts` };
+    }
+  }
+  return { state:'new', detail:'' };
+}
+function refreshProgress(){
+  if (!ready) return;
+  const words = { new:'Not started', started:'In progress', done:'Done' };
+  SECTIONS.forEach(s => {
+    const st = sectionStatus(s.id);
+    const a = $(`.nav-item[data-id="${s.id}"]`);
+    a.classList.toggle('is-started', st.state === 'started');
+    a.classList.toggle('is-done', st.state === 'done');
+    a.setAttribute('aria-label', `${s.n}. ${s.title} (${words[st.state].toLowerCase()})`);
+    const pill = $(`[data-pill="${s.id}"]`);
+    pill.className = 'pill ' + st.state;
+    pill.innerHTML = st.state === 'new' ? words.new : `${words[st.state]}<small>${st.detail}</small>`;
+  });
+  SHAPES.forEach(sh => $('#tab-' + sh.id).classList.toggle('is-done', padHasInk(sh.id + '-mine')));
+}
+
+/* ---------- cover, reset, start ---------- */
+function buildCover(){
+  $('#cover-art').innerHTML = printerSVG(false, '140 0 170 300');
+  const fn = $('#f-name'), fd = $('#f-date');
+  fn.value = S.info.name || ''; fd.value = S.info.date || '';
+  fn.addEventListener('input', () => { S.info.name = fn.value; save(); });
+  fd.addEventListener('input', () => { S.info.date = fd.value; save(); });
+  $('#save-note').textContent = canStore
+    ? 'Your work saves by itself in this browser, so you can come back to it later.'
+    : 'This browser is not saving your work, so finish before you close the page.';
+  const modal = $('#modal');
+  const close = () => { modal.hidden = true; $('#reset-all').focus(); };
+  $('#reset-all').onclick = () => { modal.hidden = false; $('#modal-cancel').focus(); };
+  $('#modal-cancel').onclick = close;
+  modal.addEventListener('click', e => { if (e.target === modal) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) close(); });
+  $('#modal-ok').onclick = () => { resetAll(); close(); };
+}
+function resetAll(){
+  S = freshState();
+  $('#f-name').value = ''; $('#f-date').value = '';
+  Object.values(cw.cells).forEach(c => { c.input.value = ''; c.el.classList.remove('ok', 'bad'); });
+  cwBankRender();
+  $$('.status').forEach(el => setStatus(el, '', ''));
+  ws.pending = null; ws.drag = null; wsRender();
+  Object.values(PADS).forEach(p => p.reset());
+  mt.sel = null; mt.checked = false; lb.sel = null; lb.checked = false;
+  renderMatch(); renderLabels();
+  $$('textarea.answer').forEach(t => { t.value = ''; });
+  selectShape(0, true);
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  save();
+}
+
+buildNav();
+buildCover();
+buildCrossword();
+buildWordSearch();
+buildShapes();
+buildMatch();
+buildLabels();
+buildTeasers();
+buildDream();
+ready = true;
+refreshProgress();
+window.addEventListener('hashchange', route);
+route();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawMatchLines);
+})();
+</script>
+</body>
+</html>
